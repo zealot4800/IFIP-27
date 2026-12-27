@@ -1,0 +1,26 @@
+[Unit]
+Description=faultlab run queue for lab %i
+After=docker.service openvswitch-switch.service faultlab-ctrl@%i.service
+Wants=docker.service
+Requires=faultlab-ctrl@%i.service
+# A crash loop (Python error at start) stops after 5 tries in an hour.
+StartLimitIntervalSec=3600
+StartLimitBurst=5
+
+[Service]
+Type=simple
+EnvironmentFile=/etc/faultlab/faultlab.env
+ExecStart=/bin/bash ${TESTBED}/ops/labctl.sh queue %i
+# Exit 0 = finished or stopped on request; 2 setup, 3 lab unhealthy, 4 crash
+# guard, 5 repeated failures: these wait for a person, so no restart.
+Restart=on-failure
+RestartSec=60
+RestartPreventExitStatus=2 3 4 5
+# SIGTERM lets the current incident finish and revert (up to ~4 min).
+KillSignal=SIGTERM
+TimeoutStopSec=480
+# Optional: keep the recorder off CPUs 6 and 7 if they stay online.
+#CPUAffinity=0-5 8-31
+
+[Install]
+WantedBy=multi-user.target

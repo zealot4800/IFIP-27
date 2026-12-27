@@ -1,0 +1,388 @@
+{
+ "_about": "Cross-layer links: from a symptom seen in the evidence to the fault types that can cause it. Stage 2 of retrieval follows these edges to the causes' knowledge entries. Symptom keys are computed from evidence records by rca/knowledge/symptoms.py. Our own table, written from standard protocol behaviour.",
+ "links": [
+  {
+   "symptom": "ospf_exstart",
+   "layer": "L3",
+   "causes": [
+    "mtu_mismatch"
+   ],
+   "why": "Hellos pass but database description packets are rejected: an MTU difference on the link"
+  },
+  {
+   "symptom": "ospf_init",
+   "layer": "L3",
+   "causes": [
+    "unidirectional_link",
+    "acl_drop"
+   ],
+   "why": "we hear the neighbour but it does not hear us: one-way loss"
+  },
+  {
+   "symptom": "ospf_lost_link_up",
+   "layer": "L3",
+   "causes": [
+    "ospf_timer_mismatch",
+    "ospf_area_mismatch",
+    "ip_subnet_mismatch",
+    "mtu_mismatch",
+    "unidirectional_link",
+    "acl_drop",
+    "vlan_mismatch"
+   ],
+   "why": "adjacency down while the interface stays up: a parameter mismatch, a one-way link, a filter or a VLAN change below the adjacency"
+  },
+  {
+   "symptom": "ospf_lost_link_down",
+   "layer": "L3",
+   "causes": [
+    "link_down",
+    "link_flap"
+   ],
+   "why": "adjacency lost together with its interface"
+  },
+  {
+   "symptom": "ospf_churn",
+   "layer": "L3",
+   "causes": [
+    "link_flap",
+    "degraded_link"
+   ],
+   "why": "the adjacency keeps re-forming"
+  },
+  {
+   "symptom": "log_ospf_mtu_mismatch",
+   "layer": "L3",
+   "causes": [
+    "mtu_mismatch"
+   ],
+   "why": "OSPF names the MTU difference"
+  },
+  {
+   "symptom": "log_ospf_hello_mismatch",
+   "layer": "L3",
+   "causes": [
+    "ospf_timer_mismatch"
+   ],
+   "why": "OSPF names the hello interval difference"
+  },
+  {
+   "symptom": "log_ospf_dead_mismatch",
+   "layer": "L3",
+   "causes": [
+    "ospf_timer_mismatch"
+   ],
+   "why": "OSPF names the dead interval difference"
+  },
+  {
+   "symptom": "log_ospf_area_mismatch",
+   "layer": "L3",
+   "causes": [
+    "ospf_area_mismatch"
+   ],
+   "why": "OSPF names the area ID difference"
+  },
+  {
+   "symptom": "log_ospf_netmask_mismatch",
+   "layer": "L3",
+   "causes": [
+    "ip_subnet_mismatch"
+   ],
+   "why": "OSPF names the mask difference"
+  },
+  {
+   "symptom": "log_ospf_no_interface",
+   "layer": "L3",
+   "causes": [
+    "ip_subnet_mismatch"
+   ],
+   "why": "OSPF packets from an address outside the link's subnet"
+  },
+  {
+   "symptom": "bgp_active",
+   "layer": "L3",
+   "causes": [
+    "bgp_session_failure",
+    "acl_drop",
+    "link_down"
+   ],
+   "why": "TCP to the peer never completes"
+  },
+  {
+   "symptom": "bgp_idle",
+   "layer": "L3",
+   "causes": [
+    "bgp_session_failure"
+   ],
+   "why": "session rejected during OPEN"
+  },
+  {
+   "symptom": "log_bgp_notification",
+   "layer": "L3",
+   "causes": [
+    "bgp_session_failure"
+   ],
+   "why": "NOTIFICATION exchanged"
+  },
+  {
+   "symptom": "log_bgp_bad_open",
+   "layer": "L3",
+   "causes": [
+    "bgp_session_failure"
+   ],
+   "why": "OPEN carried an unexpected AS"
+  },
+  {
+   "symptom": "log_bgp_adjchange",
+   "layer": "L3",
+   "causes": [
+    "bgp_session_failure",
+    "link_down",
+    "acl_drop"
+   ],
+   "why": "BGP session went down"
+  },
+  {
+   "symptom": "route_churn",
+   "layer": "L3",
+   "causes": [
+    "link_down",
+    "link_flap",
+    "unidirectional_link",
+    "mtu_mismatch",
+    "ospf_timer_mismatch",
+    "ospf_area_mismatch",
+    "ip_subnet_mismatch",
+    "acl_drop",
+    "degraded_link"
+   ],
+   "why": "the network reconverged around a failed link or adjacency"
+  },
+  {
+   "symptom": "static_route",
+   "layer": "L3",
+   "causes": [
+    "static_route_blackhole",
+    "routing_loop"
+   ],
+   "why": "a static route now overrides the dynamic one"
+  },
+  {
+   "symptom": "connected_changed",
+   "layer": "L3",
+   "causes": [
+    "ip_subnet_mismatch"
+   ],
+   "why": "an interface was re-addressed"
+  },
+  {
+   "symptom": "path_loop",
+   "layer": "L3",
+   "causes": [
+    "routing_loop"
+   ],
+   "why": "packets bounce between two routers"
+  },
+  {
+   "symptom": "path_stops",
+   "layer": "L3",
+   "causes": [
+    "static_route_blackhole",
+    "acl_drop",
+    "wrong_arp_entry",
+    "bad_flow_rule",
+    "link_down",
+    "vlan_mismatch"
+   ],
+   "why": "forwarding ends at one hop"
+  },
+  {
+   "symptom": "loss_single_dest",
+   "layer": "L3",
+   "causes": [
+    "bad_flow_rule",
+    "duplicate_ip",
+    "wrong_arp_entry",
+    "vlan_mismatch",
+    "acl_drop"
+   ],
+   "why": "only one destination fails, from every source"
+  },
+  {
+   "symptom": "loss_single_source",
+   "layer": "L3",
+   "causes": [
+    "wrong_default_gateway",
+    "vlan_mismatch",
+    "wrong_arp_entry",
+    "duplicate_ip"
+   ],
+   "why": "only one source fails"
+  },
+  {
+   "symptom": "loss_one_prefix",
+   "layer": "L3",
+   "causes": [
+    "static_route_blackhole",
+    "routing_loop",
+    "acl_drop",
+    "vlan_mismatch"
+   ],
+   "why": "all destinations of one prefix fail"
+  },
+  {
+   "symptom": "loss_widespread",
+   "layer": "L3",
+   "causes": [
+    "l2_loop",
+    "link_down",
+    "degraded_link",
+    "vlan_mismatch",
+    "link_flap"
+   ],
+   "why": "many sources and destinations fail"
+  },
+  {
+   "symptom": "arp_unresolved",
+   "layer": "L3",
+   "causes": [
+    "vlan_mismatch",
+    "link_down",
+    "wrong_default_gateway",
+    "duplicate_ip"
+   ],
+   "why": "the target no longer answers ARP in this broadcast domain"
+  },
+  {
+   "symptom": "arp_mac_changed",
+   "layer": "L3",
+   "causes": [
+    "duplicate_ip",
+    "wrong_arp_entry"
+   ],
+   "why": "another MAC now answers for the IP"
+  },
+  {
+   "symptom": "arp_static",
+   "layer": "L3",
+   "causes": [
+    "wrong_arp_entry"
+   ],
+   "why": "a hand-made permanent neighbour entry"
+  },
+  {
+   "symptom": "mac_vlan",
+   "layer": "L2",
+   "causes": [
+    "vlan_mismatch"
+   ],
+   "why": "a host is learned in another VLAN or not at all"
+  },
+  {
+   "symptom": "mac_moves",
+   "layer": "L2",
+   "causes": [
+    "l2_loop",
+    "duplicate_ip"
+   ],
+   "why": "MACs flip between ports"
+  },
+  {
+   "symptom": "l2_traffic_anomaly",
+   "layer": "L2",
+   "causes": [
+    "l2_loop",
+    "link_flap"
+   ],
+   "why": "packet-in or trunk traffic spikes or collapses"
+  },
+  {
+   "symptom": "rx_stopped",
+   "layer": "L2",
+   "causes": [
+    "unidirectional_link",
+    "link_down",
+    "ospf_timer_mismatch",
+    "acl_drop"
+   ],
+   "why": "an interface stopped receiving (one link only; several redundant trunks at once points at a loop)"
+  },
+  {
+   "symptom": "lldp_oneway",
+   "layer": "L2",
+   "causes": [
+    "unidirectional_link"
+   ],
+   "why": "LLDP sees the link one way only (one link only; several redundant trunks at once points at a loop)"
+  },
+  {
+   "symptom": "lldp_lost",
+   "layer": "L2",
+   "causes": [
+    "link_down",
+    "link_flap",
+    "unidirectional_link"
+   ],
+   "why": "LLDP lost the link"
+  },
+  {
+   "symptom": "if_errors",
+   "layer": "L2",
+   "causes": [
+    "degraded_link",
+    "l2_loop"
+   ],
+   "why": "errors or drops on a link"
+  },
+  {
+   "symptom": "link_down_event",
+   "layer": "L2",
+   "causes": [
+    "link_down",
+    "link_flap"
+   ],
+   "why": "an interface or port went down"
+  },
+  {
+   "symptom": "link_flapping",
+   "layer": "L2",
+   "causes": [
+    "link_flap"
+   ],
+   "why": "repeated down/up"
+  },
+  {
+   "symptom": "mtu_changed",
+   "layer": "L2",
+   "causes": [
+    "mtu_mismatch"
+   ],
+   "why": "an interface MTU changed"
+  },
+  {
+   "symptom": "flow_added",
+   "layer": "L2",
+   "causes": [
+    "bad_flow_rule"
+   ],
+   "why": "a new high-priority flow"
+  },
+  {
+   "symptom": "rate_spike",
+   "layer": "L2",
+   "causes": [
+    "normal",
+    "l2_loop"
+   ],
+   "why": "traffic rose on some ports"
+  },
+  {
+   "symptom": "redundant_trunks_disturbed",
+   "layer": "L2",
+   "causes": [
+    "l2_loop"
+   ],
+   "why": "anomalies on two or more redundant trunks of one switch pair at once: spanning tree stopped blocking, a loop rather than one failed or one-way link"
+  }
+ ]
+}

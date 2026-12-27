@@ -1,0 +1,19 @@
+{
+ "_about": "Full IFIP dataset, Dec 2026. per_type = incidents per fault type summed over the listed topologies (split evenly over those that hold the type). location_partition puts test_seen faults on locations held out from dev.",
+ "base_seed": 2027,
+ "baseline": 60,
+ "window": 120,
+ "topologies": ["t1-campus", "t2-leafspine", "t3-enterprise"],
+ "splits": {
+  "dev":              {"topologies": ["t1-campus", "t2-leafspine"], "per_type": 26,
+                       "normal": {"t1-campus": 12, "t2-leafspine": 12}, "location_partition": "dev"},
+  "test_seen":        {"topologies": ["t1-campus", "t2-leafspine"], "per_type": 12,
+                       "location_partition": "test"},
+  "test_heldout":     {"topologies": ["t3-enterprise"], "per_type": 9},
+  "normal":           {"normal": {"t1-campus": 35, "t2-leafspine": 35, "t3-enterprise": 30}},
+  "stress_transient": {"per_topology": {"t1-campus": 20, "t2-leafspine": 20, "t3-enterprise": 20},
+                       "transient": true},
+  "stress_composite": {"per_topology": {"t1-campus": 20, "t2-leafspine": 20, "t3-enterprise": 20},
+                       "composite": true}
+ }
+}

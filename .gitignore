@@ -1,0 +1,13 @@
+/data
+/.venv
+__pycache__/
+*.egg-info/
+.ruff_cache/
+/build/
+/dist/
+/kb/index*/
+/evidence/
+/results/
+/testbed/topologies/build/*/clab-*/
+/testbed/topologies/build/*/.*.bak
+/testbed/data/

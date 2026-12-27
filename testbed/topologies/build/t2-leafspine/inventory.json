@@ -1,0 +1,739 @@
+{
+ "name": "t2-leafspine",
+ "description": "Leaf-spine: 2 spines, 4 leaves (OSPF underlay), 3 OVS rack switches, 6 hosts, eBGP edge on leaf4",
+ "ospf": {
+  "hello": 2,
+  "dead": 8
+ },
+ "nodes": {
+  "spine1": {
+   "kind": "router",
+   "lo": "10.255.1.1",
+   "router_id": "10.255.1.1",
+   "asn": null,
+   "external": false,
+   "ifaces": {
+    "eth1": {
+     "ip": "10.0.0.0/31",
+     "peer": "leaf1",
+     "peer_if": "eth1",
+     "role": "p2p",
+     "ospf": true,
+     "link": "L1"
+    },
+    "eth2": {
+     "ip": "10.0.0.2/31",
+     "peer": "leaf2",
+     "peer_if": "eth1",
+     "role": "p2p",
+     "ospf": true,
+     "link": "L2"
+    },
+    "eth3": {
+     "ip": "10.0.0.4/31",
+     "peer": "leaf3",
+     "peer_if": "eth1",
+     "role": "p2p",
+     "ospf": true,
+     "link": "L3"
+    },
+    "eth4": {
+     "ip": "10.0.0.6/31",
+     "peer": "leaf4",
+     "peer_if": "eth1",
+     "role": "p2p",
+     "ospf": true,
+     "link": "L4"
+    }
+   }
+  },
+  "spine2": {
+   "kind": "router",
+   "lo": "10.255.1.2",
+   "router_id": "10.255.1.2",
+   "asn": null,
+   "external": false,
+   "ifaces": {
+    "eth1": {
+     "ip": "10.0.0.8/31",
+     "peer": "leaf1",
+     "peer_if": "eth2",
+     "role": "p2p",
+     "ospf": true,
+     "link": "L5"
+    },
+    "eth2": {
+     "ip": "10.0.0.10/31",
+     "peer": "leaf2",
+     "peer_if": "eth2",
+     "role": "p2p",
+     "ospf": true,
+     "link": "L6"
+    },
+    "eth3": {
+     "ip": "10.0.0.12/31",
+     "peer": "leaf3",
+     "peer_if": "eth2",
+     "role": "p2p",
+     "ospf": true,
+     "link": "L7"
+    },
+    "eth4": {
+     "ip": "10.0.0.14/31",
+     "peer": "leaf4",
+     "peer_if": "eth2",
+     "role": "p2p",
+     "ospf": true,
+     "link": "L8"
+    }
+   }
+  },
+  "leaf1": {
+   "kind": "router",
+   "lo": "10.255.1.11",
+   "router_id": "10.255.1.11",
+   "asn": null,
+   "external": false,
+   "ifaces": {
+    "eth1": {
+     "ip": "10.0.0.1/31",
+     "peer": "spine1",
+     "peer_if": "eth1",
+     "role": "p2p",
+     "ospf": true,
+     "link": "L1"
+    },
+    "eth2": {
+     "ip": "10.0.0.9/31",
+     "peer": "spine2",
+     "peer_if": "eth1",
+     "role": "p2p",
+     "ospf": true,
+     "link": "L5"
+    },
+    "eth3": {
+     "ip": "10.31.0.1/24",
+     "peer": "rack1",
+     "peer_if": "rack1-leaf1v100",
+     "role": "gw",
+     "ospf": true,
+     "passive": true,
+     "vlan": 100,
+     "link": "L9"
+    }
+   }
+  },
+  "leaf2": {
+   "kind": "router",
+   "lo": "10.255.1.12",
+   "router_id": "10.255.1.12",
+   "asn": null,
+   "external": false,
+   "ifaces": {
+    "eth1": {
+     "ip": "10.0.0.3/31",
+     "peer": "spine1",
+     "peer_if": "eth2",
+     "role": "p2p",
+     "ospf": true,
+     "link": "L2"
+    },
+    "eth2": {
+     "ip": "10.0.0.11/31",
+     "peer": "spine2",
+     "peer_if": "eth2",
+     "role": "p2p",
+     "ospf": true,
+     "link": "L6"
+    },
+    "eth3": {
+     "ip": "10.32.0.1/24",
+     "peer": "rack2",
+     "peer_if": "rack2-leaf2v100",
+     "role": "gw",
+     "ospf": true,
+     "passive": true,
+     "vlan": 100,
+     "link": "L10"
+    }
+   }
+  },
+  "leaf3": {
+   "kind": "router",
+   "lo": "10.255.1.13",
+   "router_id": "10.255.1.13",
+   "asn": null,
+   "external": false,
+   "ifaces": {
+    "eth1": {
+     "ip": "10.0.0.5/31",
+     "peer": "spine1",
+     "peer_if": "eth3",
+     "role": "p2p",
+     "ospf": true,
+     "link": "L3"
+    },
+    "eth2": {
+     "ip": "10.0.0.13/31",
+     "peer": "spine2",
+     "peer_if": "eth3",
+     "role": "p2p",
+     "ospf": true,
+     "link": "L7"
+    },
+    "eth3": {
+     "ip": "10.33.0.1/24",
+     "peer": "rack3",
+     "peer_if": "rack3-leaf3v100",
+     "role": "gw",
+     "ospf": true,
+     "passive": true,
+     "vlan": 100,
+     "link": "L11"
+    }
+   }
+  },
+  "leaf4": {
+   "kind": "router",
+   "lo": "10.255.1.14",
+   "router_id": "10.255.1.14",
+   "asn": 65100,
+   "external": false,
+   "ifaces": {
+    "eth1": {
+     "ip": "10.0.0.7/31",
+     "peer": "spine1",
+     "peer_if": "eth4",
+     "role": "p2p",
+     "ospf": true,
+     "link": "L4"
+    },
+    "eth2": {
+     "ip": "10.0.0.15/31",
+     "peer": "spine2",
+     "peer_if": "eth4",
+     "role": "p2p",
+     "ospf": true,
+     "link": "L8"
+    },
+    "eth3": {
+     "ip": "100.64.0.0/31",
+     "peer": "ext1",
+     "peer_if": "eth1",
+     "role": "ebgp",
+     "ospf": false,
+     "link": "L18"
+    }
+   },
+   "bgp_peers": [
+    {
+     "ip": "100.64.0.1",
+     "asn": 65200,
+     "name": "ext1"
+    }
+   ]
+  },
+  "ext1": {
+   "kind": "router",
+   "lo": "198.51.100.1",
+   "router_id": "198.51.100.1",
+   "asn": 65200,
+   "external": true,
+   "announce": [
+    "198.51.100.0/24",
+    "203.0.113.0/24"
+   ],
+   "ifaces": {
+    "eth1": {
+     "ip": "100.64.0.1/31",
+     "peer": "leaf4",
+     "peer_if": "eth3",
+     "role": "ebgp",
+     "ospf": false,
+     "link": "L18"
+    }
+   },
+   "bgp_peers": [
+    {
+     "ip": "100.64.0.0",
+     "asn": 65100,
+     "name": "leaf4"
+    }
+   ]
+  },
+  "rack1": {
+   "kind": "switch",
+   "dpid": 177,
+   "ports": {
+    "rack1-leaf1v100": {
+     "peer": "leaf1",
+     "peer_if": "eth3",
+     "role": "gw",
+     "tag": 100,
+     "link": "L9"
+    },
+    "rack1-h11": {
+     "peer": "h11",
+     "peer_if": "eth1",
+     "role": "access",
+     "tag": 100,
+     "link": "L12"
+    },
+    "rack1-h12": {
+     "peer": "h12",
+     "peer_if": "eth1",
+     "role": "access",
+     "tag": 100,
+     "link": "L13"
+    }
+   }
+  },
+  "rack2": {
+   "kind": "switch",
+   "dpid": 178,
+   "ports": {
+    "rack2-leaf2v100": {
+     "peer": "leaf2",
+     "peer_if": "eth3",
+     "role": "gw",
+     "tag": 100,
+     "link": "L10"
+    },
+    "rack2-h21": {
+     "peer": "h21",
+     "peer_if": "eth1",
+     "role": "access",
+     "tag": 100,
+     "link": "L14"
+    },
+    "rack2-h22": {
+     "peer": "h22",
+     "peer_if": "eth1",
+     "role": "access",
+     "tag": 100,
+     "link": "L15"
+    }
+   }
+  },
+  "rack3": {
+   "kind": "switch",
+   "dpid": 179,
+   "ports": {
+    "rack3-leaf3v100": {
+     "peer": "leaf3",
+     "peer_if": "eth3",
+     "role": "gw",
+     "tag": 100,
+     "link": "L11"
+    },
+    "rack3-h31": {
+     "peer": "h31",
+     "peer_if": "eth1",
+     "role": "access",
+     "tag": 100,
+     "link": "L16"
+    },
+    "rack3-h32": {
+     "peer": "h32",
+     "peer_if": "eth1",
+     "role": "access",
+     "tag": 100,
+     "link": "L17"
+    }
+   }
+  },
+  "h11": {
+   "kind": "host",
+   "ip": "10.31.0.11/24",
+   "gw": "10.31.0.1",
+   "vlan": 100,
+   "sw": "rack1",
+   "sw_port": "rack1-h11",
+   "iface": "eth1",
+   "link": "L12"
+  },
+  "h12": {
+   "kind": "host",
+   "ip": "10.31.0.12/24",
+   "gw": "10.31.0.1",
+   "vlan": 100,
+   "sw": "rack1",
+   "sw_port": "rack1-h12",
+   "iface": "eth1",
+   "link": "L13"
+  },
+  "h21": {
+   "kind": "host",
+   "ip": "10.32.0.11/24",
+   "gw": "10.32.0.1",
+   "vlan": 100,
+   "sw": "rack2",
+   "sw_port": "rack2-h21",
+   "iface": "eth1",
+   "link": "L14"
+  },
+  "h22": {
+   "kind": "host",
+   "ip": "10.32.0.12/24",
+   "gw": "10.32.0.1",
+   "vlan": 100,
+   "sw": "rack2",
+   "sw_port": "rack2-h22",
+   "iface": "eth1",
+   "link": "L15"
+  },
+  "h31": {
+   "kind": "host",
+   "ip": "10.33.0.11/24",
+   "gw": "10.33.0.1",
+   "vlan": 100,
+   "sw": "rack3",
+   "sw_port": "rack3-h31",
+   "iface": "eth1",
+   "link": "L16"
+  },
+  "h32": {
+   "kind": "host",
+   "ip": "10.33.0.12/24",
+   "gw": "10.33.0.1",
+   "vlan": 100,
+   "sw": "rack3",
+   "sw_port": "rack3-h32",
+   "iface": "eth1",
+   "link": "L17"
+  }
+ },
+ "links": [
+  {
+   "id": "L1",
+   "role": "p2p",
+   "a": [
+    "spine1",
+    "eth1"
+   ],
+   "b": [
+    "leaf1",
+    "eth1"
+   ],
+   "subnet": "10.0.0.0/31"
+  },
+  {
+   "id": "L2",
+   "role": "p2p",
+   "a": [
+    "spine1",
+    "eth2"
+   ],
+   "b": [
+    "leaf2",
+    "eth1"
+   ],
+   "subnet": "10.0.0.2/31"
+  },
+  {
+   "id": "L3",
+   "role": "p2p",
+   "a": [
+    "spine1",
+    "eth3"
+   ],
+   "b": [
+    "leaf3",
+    "eth1"
+   ],
+   "subnet": "10.0.0.4/31"
+  },
+  {
+   "id": "L4",
+   "role": "p2p",
+   "a": [
+    "spine1",
+    "eth4"
+   ],
+   "b": [
+    "leaf4",
+    "eth1"
+   ],
+   "subnet": "10.0.0.6/31"
+  },
+  {
+   "id": "L5",
+   "role": "p2p",
+   "a": [
+    "spine2",
+    "eth1"
+   ],
+   "b": [
+    "leaf1",
+    "eth2"
+   ],
+   "subnet": "10.0.0.8/31"
+  },
+  {
+   "id": "L6",
+   "role": "p2p",
+   "a": [
+    "spine2",
+    "eth2"
+   ],
+   "b": [
+    "leaf2",
+    "eth2"
+   ],
+   "subnet": "10.0.0.10/31"
+  },
+  {
+   "id": "L7",
+   "role": "p2p",
+   "a": [
+    "spine2",
+    "eth3"
+   ],
+   "b": [
+    "leaf3",
+    "eth2"
+   ],
+   "subnet": "10.0.0.12/31"
+  },
+  {
+   "id": "L8",
+   "role": "p2p",
+   "a": [
+    "spine2",
+    "eth4"
+   ],
+   "b": [
+    "leaf4",
+    "eth2"
+   ],
+   "subnet": "10.0.0.14/31"
+  },
+  {
+   "id": "L9",
+   "role": "gw",
+   "a": [
+    "leaf1",
+    "eth3"
+   ],
+   "b": [
+    "rack1",
+    "rack1-leaf1v100"
+   ],
+   "vlan": 100,
+   "subnet": "10.31.0.0/24"
+  },
+  {
+   "id": "L10",
+   "role": "gw",
+   "a": [
+    "leaf2",
+    "eth3"
+   ],
+   "b": [
+    "rack2",
+    "rack2-leaf2v100"
+   ],
+   "vlan": 100,
+   "subnet": "10.32.0.0/24"
+  },
+  {
+   "id": "L11",
+   "role": "gw",
+   "a": [
+    "leaf3",
+    "eth3"
+   ],
+   "b": [
+    "rack3",
+    "rack3-leaf3v100"
+   ],
+   "vlan": 100,
+   "subnet": "10.33.0.0/24"
+  },
+  {
+   "id": "L12",
+   "role": "access",
+   "a": [
+    "h11",
+    "eth1"
+   ],
+   "b": [
+    "rack1",
+    "rack1-h11"
+   ],
+   "vlan": 100
+  },
+  {
+   "id": "L13",
+   "role": "access",
+   "a": [
+    "h12",
+    "eth1"
+   ],
+   "b": [
+    "rack1",
+    "rack1-h12"
+   ],
+   "vlan": 100
+  },
+  {
+   "id": "L14",
+   "role": "access",
+   "a": [
+    "h21",
+    "eth1"
+   ],
+   "b": [
+    "rack2",
+    "rack2-h21"
+   ],
+   "vlan": 100
+  },
+  {
+   "id": "L15",
+   "role": "access",
+   "a": [
+    "h22",
+    "eth1"
+   ],
+   "b": [
+    "rack2",
+    "rack2-h22"
+   ],
+   "vlan": 100
+  },
+  {
+   "id": "L16",
+   "role": "access",
+   "a": [
+    "h31",
+    "eth1"
+   ],
+   "b": [
+    "rack3",
+    "rack3-h31"
+   ],
+   "vlan": 100
+  },
+  {
+   "id": "L17",
+   "role": "access",
+   "a": [
+    "h32",
+    "eth1"
+   ],
+   "b": [
+    "rack3",
+    "rack3-h32"
+   ],
+   "vlan": 100
+  },
+  {
+   "id": "L18",
+   "role": "ebgp",
+   "a": [
+    "leaf4",
+    "eth3"
+   ],
+   "b": [
+    "ext1",
+    "eth1"
+   ],
+   "subnet": "100.64.0.0/31"
+  }
+ ],
+ "ospf_expected": {
+  "spine1": [
+   "10.255.1.11",
+   "10.255.1.12",
+   "10.255.1.13",
+   "10.255.1.14"
+  ],
+  "spine2": [
+   "10.255.1.11",
+   "10.255.1.12",
+   "10.255.1.13",
+   "10.255.1.14"
+  ],
+  "leaf1": [
+   "10.255.1.1",
+   "10.255.1.2"
+  ],
+  "leaf2": [
+   "10.255.1.1",
+   "10.255.1.2"
+  ],
+  "leaf3": [
+   "10.255.1.1",
+   "10.255.1.2"
+  ],
+  "leaf4": [
+   "10.255.1.1",
+   "10.255.1.2"
+  ]
+ },
+ "bgp_expected": {
+  "leaf4": [
+   "100.64.0.1"
+  ],
+  "ext1": [
+   "100.64.0.0"
+  ]
+ },
+ "probe_targets": {
+  "h11": [
+   "10.31.0.1",
+   "10.31.0.12",
+   "10.32.0.11",
+   "10.32.0.12",
+   "10.33.0.11",
+   "10.33.0.12",
+   "198.51.100.1"
+  ],
+  "h12": [
+   "10.31.0.1",
+   "10.31.0.11",
+   "10.32.0.11",
+   "10.32.0.12",
+   "10.33.0.11",
+   "10.33.0.12",
+   "198.51.100.1"
+  ],
+  "h21": [
+   "10.32.0.1",
+   "10.31.0.11",
+   "10.31.0.12",
+   "10.32.0.12",
+   "10.33.0.11",
+   "10.33.0.12",
+   "198.51.100.1"
+  ],
+  "h22": [
+   "10.32.0.1",
+   "10.31.0.11",
+   "10.31.0.12",
+   "10.32.0.11",
+   "10.33.0.11",
+   "10.33.0.12",
+   "198.51.100.1"
+  ],
+  "h31": [
+   "10.33.0.1",
+   "10.31.0.11",
+   "10.31.0.12",
+   "10.32.0.11",
+   "10.32.0.12",
+   "10.33.0.12",
+   "198.51.100.1"
+  ],
+  "h32": [
+   "10.33.0.1",
+   "10.31.0.11",
+   "10.31.0.12",
+   "10.32.0.11",
+   "10.32.0.12",
+   "10.33.0.11",
+   "198.51.100.1"
+  ]
+ }
+}

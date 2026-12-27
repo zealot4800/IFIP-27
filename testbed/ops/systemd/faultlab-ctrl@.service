@@ -1,0 +1,13 @@
+[Unit]
+Description=faultlab os-ken controller for lab %i
+After=network-online.target openvswitch-switch.service
+Wants=openvswitch-switch.service
+
+[Service]
+EnvironmentFile=/etc/faultlab/faultlab.env
+ExecStart=/bin/bash ${TESTBED}/ops/labctl.sh controller %i
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
