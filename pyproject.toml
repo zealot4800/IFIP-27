@@ -4,18 +4,15 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ifip-rca"
-version = "0.3.0"
-description = "Cross-layer root-cause analysis for networks, with an OVS/FRR testbed"
-readme = "README.md"
+version = "0.4.0"
+description = "XLRCA: cross-layer root-cause analysis for networks, with an emulated OVS/FRR testbed"
 requires-python = ">=3.10"
-dependencies = ["numpy>=1.24"]
-
-[project.optional-dependencies]
-# Only the cross-encoder reranker needs this; run with --reranker none to do without.
-# The LLM and the bge-m3 embedder are served by Ollama.
-llm = ["sentence-transformers>=3.0"]
-# The controller and labctl.sh.
-testbed = ["os-ken>=2.0", "pyyaml>=6.0"]
+dependencies = [
+  "numpy>=1.24",
+  "sentence-transformers>=3.0",  # the reranker
+  "os-ken>=2.0",                 # the OpenFlow controller of the testbed
+  "pyyaml>=6.0",                 # src/topologies/build.py
+]
 
 # Install with `pip install -e .`: the code reads kb/ and src/topologies/ from
 # the repository, so a copy in site-packages would not find them.
@@ -24,7 +21,6 @@ include = ["rca*"]
 
 [tool.ruff]
 line-length = 130
-extend-exclude = ["src"]
 
 [tool.ruff.lint]
 select = ["E9", "F", "I001"]

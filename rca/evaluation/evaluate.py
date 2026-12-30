@@ -1,116 +1,131 @@
-"""Score XLRCA on labelled incidents.
+"""Score XLRCA on recorded incidents.
 
-  python -m rca evaluate --data DATA_DIR [DATA_DIR ...] [--testbed PATH/src] \\
-      [--split dev] [--llm ollama] [--model qwen3:8b] [--runs 3] [--out results/dev]
+  python -m rca evaluate --data data/full              every test incident
+  python -m rca evaluate --data data/full --limit 20   a quick look: 20 of them, always the same
 
-Prints detection, diagnosis, location, grounding and cost figures. With --out it also
-writes results.json, predictions.csv and every model answer (llm/).
+The dev incidents are left out: they are the past cases of the knowledge base. Every answer is
+stored as soon as it is there, so an evaluation that was stopped goes on where it was. Writes
+to --out:
+  results.json      all scores, per split
+  predictions.csv   one line per answer
+  answers/          the prompt, the answer and the checker's verdict for each incident
 """
 import argparse
 import json
 import os
+import random
 import sys
 import time
-from collections import Counter
 
-from .. import __version__
-from ..evidence import THRESHOLD, compiled_for
-from ..incident import Incident, find_incidents
-from ..paths import default_testbed
-from . import report, runner
+from ..incident import load_incidents
+from ..pipeline import Pipeline, add_options
+from . import report
 from .metrics import score
 
-
-def load(paths, testbed, split, ref_seconds, skip_errors, log):
-    dirs = find_incidents(paths)
-    incs, skipped = [], Counter()
-    for d in dirs:
-        try:
-            inc = Incident(d, testbed, ref_seconds=ref_seconds)
-        except (OSError, ValueError, KeyError) as e:
-            skipped[f"unreadable ({type(e).__name__})"] += 1
-            log(f"  skip {d}: {e}")
-            continue
-        if split not in (None, "all") and inc.split != split:
-            skipped[f"split {inc.split}"] += 1
-            continue
-        if skip_errors and inc.truth["inject_errors"]:
-            skipped["injection failed"] += 1
-            continue
-        if not inc.samples:
-            skipped["no samples"] += 1
-            continue
-        incs.append(inc)
-    return incs, skipped
-
-
-def score_run(incs, results, kb, a):
-    s = score([{"truth": i.truth, "pred": p, "inv": i.inv} for i, (p, _) in zip(incs, results)])
-    recs = [rec for _, rec in results]
-    s["llm"] = report.llm_summary(recs, a.price_in, a.price_out)
-    s["llm"]["retrieval_recall"] = report.retrieval_recall(recs, incs, kb)
-    return s
+TEST_SPLITS = ["test_seen", "test_heldout", "normal", "stress_transient", "stress_composite"]
 
 
 def parse_args(argv):
     ap = argparse.ArgumentParser(prog="rca evaluate", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--data", nargs="+", required=True, help="dataset folder(s) of incidents")
-    ap.add_argument("--testbed", nargs="+", default=None,
-                    help="testbed folder (for topologies/build/<topo>/inventory.json)")
-    ap.add_argument("--split", default="all", help="label split to evaluate (dev, test, ... or all)")
-    ap.add_argument("--seed", type=int, default=0)
-    ap.add_argument("--ref-seconds", type=float, default=20.0,
-                    help="reference window at the start of each recording (default 20)")
-    ap.add_argument("--threshold", type=float, default=THRESHOLD, help="detection threshold")
-    ap.add_argument("--keep-inject-errors", action="store_true",
-                    help="keep incidents whose injection failed (skipped by default)")
-    ap.add_argument("--cache", default=None, help="folder for compiled evidence JSON")
-    ap.add_argument("--out", default=None, help="write results.json and predictions.csv here")
-    ap.add_argument("--quiet", action="store_true")
-    runner.add_args(ap)
-    a = ap.parse_args(argv)
-    if a.llm_cache is None and a.out:
-        a.llm_cache = os.path.join(a.out, "llm")
-    return a
+    ap.add_argument("--data", nargs="+", required=True, metavar="DIR", help="dataset folders")
+    ap.add_argument("--split", nargs="+", default=TEST_SPLITS, help="splits to score, or all (default: all but dev)")
+    ap.add_argument("--limit", type=int, metavar="N", help="score a fixed random sample of N incidents only")
+    ap.add_argument("--runs", type=int, default=1, help="ask about every incident this many times (default 1; the "
+                    "model runs at temperature 0, so repeated answers hardly differ)")
+    ap.add_argument("--out", help="results folder (default results/<model>)")
+    add_options(ap)
+    return ap.parse_args(argv)
+
+
+def load(a):
+    incidents, skipped = load_incidents(a.data, None if a.split == ["all"] else a.split)
+    if a.limit and a.limit < len(incidents):
+        incidents = sorted(random.Random(0).sample(incidents, a.limit), key=lambda i: i.path)
+    if not incidents:
+        raise SystemExit(f"no incidents to score under {', '.join(a.data)}"
+                         + (f"; left out: {dict(skipped)}" if skipped else ""))
+    print(f"{len(incidents)} incidents" + (f"; left out: {dict(skipped)}" if skipped else ""))
+    return incidents, dict(skipped)
+
+
+class Answers:
+    """The answers of one run on disk. One given under other settings does not count."""
+
+    def __init__(self, folder, run, fingerprint):
+        self.folder, self.run, self.fingerprint = folder, run, fingerprint
+        os.makedirs(folder, exist_ok=True)
+
+    def _path(self, inc):
+        return os.path.join(self.folder, f"{inc.id}.r{self.run}.json")
+
+    def get(self, inc):
+        try:
+            with open(self._path(inc)) as f:
+                stored = json.load(f)
+        except (FileNotFoundError, ValueError):
+            return None
+        return (stored["prediction"], stored["record"]) if stored["fingerprint"] == self.fingerprint else None
+
+    def put(self, inc, prediction, record):
+        path = self._path(inc)
+        with open(path + ".tmp", "w") as f:
+            json.dump({"fingerprint": self.fingerprint, "prediction": prediction, "record": record}, f)
+        os.replace(path + ".tmp", path)
+
+
+def run_all(incidents, pipeline, answers, seed):
+    """[(incident, prediction, record)], asking only for the answers that are not stored yet."""
+    known = {inc.id: answers.get(inc) for inc in incidents}
+    todo = [inc for inc in incidents if known[inc.id] is None]
+    if len(todo) < len(incidents):
+        print(f"{len(incidents) - len(todo)} answers were stored already, {len(todo)} to go")
+    started = time.time()
+    for k, inc in enumerate(todo, 1):
+        try:
+            prediction, record = pipeline.run(inc, seed)
+        except OSError as e:  # the server is gone: stop here rather than count every incident as missed
+            raise SystemExit(f"cannot reach the model server: {e}\nIs Ollama running, and are the models there? "
+                             "Start again to go on from here.") from e
+        inc.unload()
+        answers.put(inc, prediction, record)
+        known[inc.id] = answers.get(inc)
+        left = (time.time() - started) / k * (len(todo) - k)
+        print(f"[{k}/{len(todo)}] {inc.id:26} {'+'.join(inc.truth['types'])} -> {prediction['type']}"
+              + ("" if prediction["type"] in inc.truth["types"] else "  WRONG")
+              + f"   ({_duration(left)} left)", flush=True)
+    return [(inc, *known[inc.id]) for inc in incidents]
+
+
+def _duration(seconds):
+    return f"{seconds / 3600:.1f} h" if seconds >= 3600 else f"{seconds / 60:.0f} min" if seconds >= 60 else f"{seconds:.0f} s"
+
+
+def score_splits(results, causes_of):
+    splits = {name: [r for r in results if r[0].split == name] for name in dict.fromkeys(r[0].split for r in results)}
+    return {**{name: score(part, causes_of) for name, part in sorted(splits.items())}, "all": score(results, causes_of)}
 
 
 def main(argv=None):
     a = parse_args(argv)
-    log = (lambda *x: None) if a.quiet else (lambda *x: print(*x, file=sys.stderr))
+    incidents, skipped = load(a)
+    pipeline = Pipeline(a)
+    if "case" not in pipeline.kb.partitions():
+        print("note: the knowledge base has no past cases; build it with: python -m rca kb build --cases-from DATA")
+    out = a.out or os.path.join("results", pipeline.llm.model.replace(":", "-").replace("/", "-"))
+    runs = [run_all(incidents, pipeline, Answers(os.path.join(out, "answers"), k, pipeline.fingerprint), seed=k)
+            for k in range(a.runs)]
 
-    t0 = time.time()
-    incs, skipped = load(a.data, a.testbed or default_testbed(), a.split, a.ref_seconds,
-                         not a.keep_inject_errors, log)
-    log(f"loaded {len(incs)} incidents from {', '.join(a.data)}"
-        + (f"; skipped {dict(skipped)}" if skipped else ""))
-    if not incs:
-        print("no incidents to evaluate", file=sys.stderr)
-        return 1
-    log("  types: " + ", ".join(f"{k} {v}" for k, v in sorted(Counter(i.truth["type"] for i in incs).items())))
-    comps = [compiled_for(i, a.cache) for i in incs]
-    log(f"  compiled evidence in {time.time() - t0:.1f} s "
-        f"(mean {sum(len(c['evidence']) for c in comps) / len(comps):.1f} records per incident)")
+    causes_of = {c["id"]: c["causes"] for c in pipeline.kb.chunks}
+    scores = [score_splits(results, causes_of) for results in runs]
+    with open(os.path.join(out, "results.json"), "w") as f:
+        json.dump({"settings": {**pipeline.settings, "data": a.data, "incidents": len(incidents), "left_out": skipped},
+                   "scores": scores[0], "repeated_runs": scores[1:]}, f, indent=1)
+    report.write_csv(os.path.join(out, "predictions.csv"), runs)
 
-    kb = runner.load_kb(a)
-    runs = runner.run_all(incs, comps, a, kb, log)
-    scores = [score_run(incs, r, kb, a) for r in runs]
-    first = scores[0]
-    print(report.fmt_scores(first))
-    print(report.fmt_llm(first["llm"]))
-    if len(runs) > 1:
-        first["runs"] = [report.run_row(s) for s in scores]
-        print(report.fmt_runs(first["runs"]))
-    print()
-    report.print_details(incs, [p for p, _ in runs[0]], first)
-
-    if a.out:
-        os.makedirs(a.out, exist_ok=True)
-        meta = {"version": __version__, "n": len(incs), "skipped": dict(skipped), "args": vars(a)}
-        with open(os.path.join(a.out, "results.json"), "w") as f:
-            json.dump({"meta": meta, "xlrca": first}, f, indent=1, default=str)
-        report.write_predictions(os.path.join(a.out, "predictions.csv"), incs, runs)
-        log(f"wrote {a.out}/results.json and predictions.csv")
+    print(f"\nXLRCA with {pipeline.llm.model} on {len(incidents)} incidents\n\n{report.table(scores[0])}\n"
+          + report.details(scores[0]["all"]) + (f"\n\n{report.spread(scores)}" if a.runs > 1 else "")
+          + f"\n\nWrote {out}/results.json and {out}/predictions.csv")
     return 0
 
 

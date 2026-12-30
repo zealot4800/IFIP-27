@@ -1,1 +1,0 @@
---skip-types ip_subnet_mismatch wrong_arp_entry routing_loop wrong_default_gateway ospf_area_mismatch l2_loop

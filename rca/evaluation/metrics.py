@@ -1,122 +1,148 @@
-"""Metrics from the evaluation design.
+"""The scores of an evaluation.
 
-Detection    precision, recall, F1 (positive = a fault incident); false-alarm
-             rate on normal incidents; seconds from injection to detection.
-Diagnosis    fault-type accuracy and macro-F1; root-layer accuracy.
-Localization top-1 and top-3 accuracy for device and for interface. "strict"
-             needs the injected end; "link" also accepts the other end of the
-             link (or the peer device for two-device faults such as l2_loop,
-             routing_loop and bgp_session_failure).
+detection   precision, recall and F1 (a fault incident is a positive), the false-alarm rate on
+            normal incidents, and the seconds from injection to detection
+diagnosis   accuracy and macro-F1 of the fault type, accuracy of the root layer, and the type
+            accuracy on cross-layer faults alone (root at L2, symptoms at L3)
+location    accuracy of the device and of the interface, for the first place named (top1) and
+            the first three (top3). "exact" needs the end where the fault was injected; "link"
+            also accepts the other end of the link, or the other device of a two-device fault
+grounding   share of causal-chain steps that their cited evidence supports, and share of answers
+            that invent an ID, a device or a value; at first and after the checker's correction
+retrieval   share of faults for which the retrieved knowledge, or a past case, has the true cause
+cost        model calls, tokens and seconds per incident that reached the model
 
-Composite incidents count a type as correct when it matches any injected
-fault, and a location when it matches any injected fault's location.
-Interface metrics skip faults whose label has no interface.
+Where two faults were injected (stress_composite), naming either one is right.
+Everything is a share from 0 to 1 unless it says otherwise, and None when it does not apply.
 """
+import statistics
 from collections import Counter, defaultdict
 
-from ..incident import L2_ROOT_TYPES
+from ..incident import CATALOGUE
+
+CROSS_LAYER = {fault for fault, layers in CATALOGUE.items() if layers == ("L2", "L3")}
 
 
-def _f1(p, r):
-    return 2 * p * r / (p + r) if p + r else 0.0
+def share(values):
+    values = [v for v in values if v is not None]
+    return sum(values) / len(values) if values else None
 
 
-def macro_f1(y_true, y_pred):
-    labels = sorted(set(y_true) | set(y_pred))
-    fs = []
-    for c in labels:
-        if c not in y_true:
-            continue  # macro over classes present in the ground truth
-        tp = sum(1 for a, b in zip(y_true, y_pred) if a == c and b == c)
-        fp = sum(1 for a, b in zip(y_true, y_pred) if a != c and b == c)
-        fn = sum(1 for a, b in zip(y_true, y_pred) if a == c and b != c)
-        p = tp / (tp + fp) if tp + fp else 0.0
-        r = tp / (tp + fn) if tp + fn else 0.0
-        fs.append(_f1(p, r))
-    return sum(fs) / len(fs) if fs else 0.0
+def score(results, causes_of):
+    """results: [(incident, prediction, record)]. causes_of: {knowledge entry ID: its causes}."""
+    faults = [r for r in results if r[0].truth["type"] != "normal"]
+    return {"n": len(results), "n_faults": len(faults), "n_normal": len(results) - len(faults),
+            "detection": _detection(results, faults), "diagnosis": _diagnosis(results, faults),
+            "location": {"exact": _location(faults, either_end=False), "link": _location(faults, either_end=True)},
+            "grounding": _grounding(results), "retrieval": _retrieval(faults, causes_of), "cost": _cost(results)}
 
 
-def _truth_locs(truth, inv, lenient):
-    devs, ifs = set(), set()
-    for f in truth["faults"]:
-        devs.add(f["device"])
-        if f.get("interface"):
-            ifs.add(f"{f['device']}:{f['interface']}")
-        if lenient:
-            if f.get("peer"):
-                devs.add(f["peer"])
-            if f.get("interface"):
-                p, pi = inv.peer_of(f["device"], f["interface"])
-                if p:
-                    ifs.add(f"{p}:{pi}")
-                    devs.add(p)
-    return devs, ifs
+# ---------------------------------------------------------------- detection and diagnosis
+def _f1(precision, recall):
+    return 2 * precision * recall / (precision + recall) if precision and recall else 0.0
 
 
-def score(rows):
-    """rows: [{"truth": inc.truth, "pred": {...}, "inv": Inventory}] -> dict."""
-    out = {"n": len(rows)}
-    if not rows:
-        return out
-    # detection
-    tp = sum(1 for r in rows if r["truth"]["type"] != "normal" and r["pred"]["detected"])
-    fp = sum(1 for r in rows if r["truth"]["type"] == "normal" and r["pred"]["detected"])
-    fn = sum(1 for r in rows if r["truth"]["type"] != "normal" and not r["pred"]["detected"])
-    n_norm = sum(1 for r in rows if r["truth"]["type"] == "normal")
-    p = tp / (tp + fp) if tp + fp else 0.0
-    rc = tp / (tp + fn) if tp + fn else 0.0
-    out["detection"] = {"precision": p, "recall": rc, "f1": _f1(p, rc),
-                        "false_alarm_rate": (fp / n_norm) if n_norm else None,
-                        "n_normal": n_norm}
-    delays = [r["pred"]["t_detect"] - r["truth"]["t_inject"] for r in rows
-              if r["truth"]["type"] != "normal" and r["pred"]["detected"]
-              and r["pred"].get("t_detect")]
-    out["detection"]["delay_s_median"] = sorted(delays)[len(delays) // 2] if delays else None
-    out["detection"]["delay_s_mean"] = sum(delays) / len(delays) if delays else None
-    out["detection"]["detected_before_inject"] = sum(1 for d in delays if d < 0)
+def _detection(results, faults):
+    hits = [(inc, p) for inc, p, _ in faults if p["detected"]]
+    alarms = sum(p["detected"] for _, p, _ in results)
+    precision, recall = share([1] * len(hits) + [0] * (alarms - len(hits))), share([p["detected"] for _, p, _ in faults])
+    delays = [p["t_detect"] - inc.truth["t_inject"] for inc, p in hits]
+    return {"precision": precision, "recall": recall, "f1": _f1(precision, recall) if faults else None,
+            "false_alarm_rate": share([p["detected"] for inc, p, _ in results if inc.truth["type"] == "normal"]),
+            "median_delay_s": statistics.median(delays) if delays else None,
+            "before_injection": sum(d < 0 for d in delays)}
 
-    # diagnosis
-    yt, yp = [], []
-    layer_ok = []
-    for r in rows:
-        types = r["truth"]["types"]
-        pt = r["pred"]["type"]
-        yt.append(pt if pt in types else types[0])
-        yp.append(pt)
-        if r["truth"]["type"] != "normal":
-            layer_ok.append(r["pred"]["layer"] == r["truth"]["root_layer"])
-    out["type_accuracy"] = sum(a == b for a, b in zip(yt, yp)) / len(rows)
-    out["type_macro_f1"] = macro_f1(yt, yp)
-    out["layer_accuracy"] = sum(layer_ok) / len(layer_ok) if layer_ok else None
 
-    # localization
-    for mode in ("strict", "link"):
-        acc = defaultdict(list)
-        for r in rows:
-            if r["truth"]["type"] == "normal":
-                continue
-            devs, ifs = _truth_locs(r["truth"], r["inv"], mode == "link")
-            pd, pi = r["pred"]["devices"], r["pred"]["ifaces"]
-            acc["device_top1"].append(bool(pd[:1]) and pd[0] in devs)
-            acc["device_top3"].append(any(d in devs for d in pd[:3]))
-            if ifs:
-                acc["iface_top1"].append(bool(pi[:1]) and pi[0] in ifs)
-                acc["iface_top3"].append(any(i in ifs for i in pi[:3]))
-        out[f"loc_{mode}"] = {k: (sum(v) / len(v) if v else None) for k, v in acc.items()}
-        out[f"loc_{mode}"]["n_iface"] = len(acc["iface_top1"])
+def _labels(results):
+    """(true type, predicted type) pairs; either type of a composite incident counts as the true one."""
+    pairs = []
+    for inc, p, _ in results:
+        types = inc.truth["types"]
+        pairs.append((p["type"] if p["type"] in types else types[0], p["type"]))
+    return pairs
 
-    # per type and groups (RQ3)
-    per = defaultdict(lambda: [0, 0])
-    for a, b, r in zip(yt, yp, rows):
-        per[r["truth"]["type"]][0] += a == b
-        per[r["truth"]["type"]][1] += 1
-    out["per_type"] = {k: {"acc": v[0] / v[1], "n": v[1]} for k, v in sorted(per.items())}
-    groups = {
-        "L2->L3 types": [i for i, r in enumerate(rows) if r["truth"]["type"] in L2_ROOT_TYPES],
-        "transient": [i for i, r in enumerate(rows) if r["truth"]["transient"]],
-        "composite": [i for i, r in enumerate(rows) if r["truth"]["composite"]],
-    }
-    out["groups"] = {g: {"acc": sum(yt[i] == yp[i] for i in ix) / len(ix), "n": len(ix)}
-                     for g, ix in groups.items() if ix}
-    out["confusion"] = dict(Counter(f"{a}->{b}" for a, b in zip(yt, yp) if a != b).most_common(20))
+
+def _macro_f1(pairs):
+    """Mean F1 over the classes that occur in the ground truth."""
+    true, predicted = Counter(t for t, _ in pairs), Counter(p for _, p in pairs)
+    right = Counter(t for t, p in pairs if t == p)
+    return share([_f1(right[c] / predicted[c] if predicted[c] else 0.0, right[c] / true[c]) for c in sorted(true)])
+
+
+def _diagnosis(results, faults):
+    pairs, by_type = _labels(results), defaultdict(list)
+    for (inc, _, _), (true, predicted) in zip(results, pairs):
+        by_type[inc.truth["type"]].append(true == predicted)
+    return {"type_accuracy": share([t == p for t, p in pairs]), "macro_f1": _macro_f1(pairs),
+            "layer_accuracy": share([p["layer"] == inc.truth["root_layer"] for inc, p, _ in faults]),
+            "cross_layer_accuracy": share([ok for fault in CROSS_LAYER for ok in by_type.get(fault, [])]),
+            "per_type": {t: {"accuracy": share(ok), "n": len(ok)} for t, ok in sorted(by_type.items())},
+            "confusions": dict(Counter(f"{t} -> {p}" for t, p in pairs if t != p).most_common())}
+
+
+# ---------------------------------------------------------------- location
+def _true_places(inc, either_end):
+    devices, ifaces = set(), set()
+    for f in inc.truth["faults"]:
+        device, iface = f["device"], f.get("interface")
+        devices.add(device)
+        if iface:
+            ifaces.add(f"{device}:{iface}")
+        if either_end:
+            devices.add(f.get("peer") or device)
+            peer, peer_iface = inc.inv.peer_of(device, iface)
+            if peer:
+                devices.add(peer)
+                ifaces.add(f"{peer}:{peer_iface}")
+    return devices, ifaces
+
+
+def _location(faults, either_end):
+    """Interface accuracy leaves out faults that belong to no interface, such as a static route."""
+    hits = defaultdict(list)
+    for inc, p, _ in faults:
+        devices, ifaces = _true_places(inc, either_end)
+        for k in (1, 3):
+            hits[f"device_top{k}"].append(any(d in devices for d in p["devices"][:k]))
+            if ifaces:
+                hits[f"interface_top{k}"].append(any(i in ifaces for i in p["ifaces"][:k]))
+    return {what: share(hits[what]) for what in ("device_top1", "device_top3", "interface_top1", "interface_top3")}
+
+
+# ---------------------------------------------------------------- answers
+def _grounding(results):
+    out = {}
+    for when, key in (("first", "grounding_first"), ("final", "grounding")):
+        verdicts = [rec[key] for _, _, rec in results if rec.get(key)]
+        steps = sum(v["n_steps"] for v in verdicts)
+        out[when] = {"grounded_steps": sum(v["grounded_steps"] for v in verdicts) / steps if steps else None,
+                     "hallucinated": share([v["hallucinated"] for v in verdicts]),
+                     "passed": share([v["ok"] for v in verdicts])}
     return out
+
+
+def _retrieval(faults, causes_of):
+    knowledge, cases = [], []
+    for inc, _, rec in faults:
+        if "retrieval" in rec:
+            found = [i for i, _ in rec["retrieval"]["hits"] if set(causes_of.get(i, ())) & set(inc.truth["types"])]
+            knowledge.append(any(not i.startswith("case.") for i in found))
+            cases.append(any(i.startswith("case.") for i in found))
+    return {"cause_in_knowledge": share(knowledge), "cause_in_past_cases": share(cases)}
+
+
+def _cost(results):
+    asked = [rec for _, _, rec in results if rec["calls"]]
+    if not asked:
+        return {"incidents_asked": 0}
+
+    def per_incident(key):
+        return [sum(c.get(key) or 0 for c in rec["calls"]) for rec in asked]
+    tokens_in = per_incident("prompt_tokens")
+    return {"incidents_asked": len(asked), "calls": share([len(rec["calls"]) for rec in asked]),
+            "tokens_in": share(tokens_in), "tokens_in_max": max(tokens_in),
+            "tokens_out": share(per_incident("completion_tokens")),
+            "model_s": share(per_incident("latency_s")), "retrieval_ms": share([rec["retrieval"]["ms"] for rec in asked]),
+            "no_valid_answer": sum(rec["diagnosis"] is None for rec in asked),
+            "answers_cut_short": sum(any(c.get("truncated") for c in rec["calls"]) for rec in asked),
+            "prompts_too_long": sum(any(c.get("overflow") for c in rec["calls"]) for rec in asked)}

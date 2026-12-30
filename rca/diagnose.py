@@ -60,7 +60,8 @@ def _show_chain(diagnosis, verdict, why):
             for v in step["values"]:
                 print(f"{'':16} states {v['value']}: {'ok' if v['ok'] else 'NOT SUPPORTED'} ({v['why']})")
     if verdict["steps"]:
-        print(f"{'Grounding':12} {verdict['grounded_steps']} of {verdict['n_steps']} steps are supported by the evidence they cite")
+        print(f"{'Grounding':12} {verdict['grounded_steps']} of {verdict['n_steps']} steps are supported by the "
+              "evidence they cite")
     for error in verdict["errors"]:
         print(f"{'':12} problem: {error}")
 
@@ -76,7 +77,8 @@ def show_truth(inc, prediction):
               + _place({"device": f["device"], "iface": f.get("interface")}) + (f", towards {peer}" if peer else ""))
         for c in f.get("revert_commands", [])[:2]:
             print(f"             undone with: {c['cmd'][:150]} (on {c['node']})")
-    places = {x for f in truth["faults"] for x in (f["device"], f.get("peer"), inc.inv.peer_of(f["device"], f.get("interface"))[0])}
+    places = {place for f in truth["faults"]
+              for place in (f["device"], f.get("peer"), inc.inv.peer_of(f["device"], f.get("interface"))[0])}
     print(f"             fault type {'right' if prediction['type'] in truth['types'] else 'WRONG'}, "
           f"device {'right' if prediction['devices'][:1] and prediction['devices'][0] in places else 'WRONG'}")
 

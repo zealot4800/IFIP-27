@@ -1,9 +1,9 @@
-"""Command line of the architecture.
+"""XLRCA: cross-layer root-cause analysis with a language model.
 
-  python -m rca compile    incidents to evidence records and a dependency graph (JSON)
-  python -m rca kb         build or list the knowledge-base index
+  python -m rca diagnose   diagnose one recorded incident
   python -m rca evaluate   score XLRCA on labelled incidents
-  python -m rca explain    why the grounding checker accepted or rejected an answer
+  python -m rca kb         build or list the knowledge base
+  python -m rca compile    turn telemetry into evidence records, without asking the model
 
 Add --help to any of them for its options.
 """
@@ -11,10 +11,10 @@ import importlib
 import sys
 
 COMMANDS = {
-    "compile": "rca.evidence.cli",
-    "kb": "rca.knowledge.kb",
+    "diagnose": "rca.diagnose",
     "evaluate": "rca.evaluation.evaluate",
-    "explain": "rca.reasoning.explain",
+    "kb": "rca.knowledge.kb",
+    "compile": "rca.evidence.cli",
 }
 
 
@@ -28,4 +28,7 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except KeyboardInterrupt:
+        sys.exit(130)

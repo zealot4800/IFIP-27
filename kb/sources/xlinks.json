@@ -7,7 +7,7 @@
    "causes": [
     "mtu_mismatch"
    ],
-   "why": "Hellos pass but database description packets are rejected: an MTU difference on the link"
+   "why": "Hellos pass but database description packets are rejected: an MTU difference on the link; the faulty end is the one that differs from the standard value"
   },
   {
    "symptom": "ospf_init",
@@ -16,7 +16,7 @@
     "unidirectional_link",
     "acl_drop"
    ],
-   "why": "we hear the neighbour but it does not hear us: one-way loss"
+   "why": "we hear the neighbour but it does not hear us: a one-way link or an OSPF filter, at the other end"
   },
   {
    "symptom": "ospf_lost_link_up",
@@ -78,9 +78,10 @@
    "symptom": "log_ospf_area_mismatch",
    "layer": "L3",
    "causes": [
-    "ospf_area_mismatch"
+    "ospf_area_mismatch",
+    "degraded_link"
    ],
-   "why": "OSPF names the area ID difference"
+   "why": "OSPF names the area ID difference; odd or changing area IDs mean corrupted packets on a degraded link"
   },
   {
    "symptom": "log_ospf_netmask_mismatch",
@@ -88,7 +89,7 @@
    "causes": [
     "ip_subnet_mismatch"
    ],
-   "why": "OSPF names the mask difference"
+   "why": "OSPF names the mask difference (broadcast networks only)"
   },
   {
    "symptom": "log_ospf_no_interface",
@@ -96,7 +97,7 @@
    "causes": [
     "ip_subnet_mismatch"
    ],
-   "why": "OSPF packets from an address outside the link's subnet"
+   "why": "OSPF packets from an address outside the link's subnet (logged only with OSPF debugging on)"
   },
   {
    "symptom": "bgp_active",
@@ -120,9 +121,10 @@
    "symptom": "log_bgp_notification",
    "layer": "L3",
    "causes": [
-    "bgp_session_failure"
+    "bgp_session_failure",
+    "acl_drop"
    ],
-   "why": "NOTIFICATION exchanged"
+   "why": "NOTIFICATION exchanged: an OPEN error means a configuration difference, Hold Timer Expired means messages stopped arriving"
   },
   {
    "symptom": "log_bgp_bad_open",
@@ -154,9 +156,10 @@
     "ospf_area_mismatch",
     "ip_subnet_mismatch",
     "acl_drop",
-    "degraded_link"
+    "degraded_link",
+    "bgp_session_failure"
    ],
-   "why": "the network reconverged around a failed link or adjacency"
+   "why": "the network reconverged around a failed link, adjacency or BGP session"
   },
   {
    "symptom": "static_route",
@@ -179,9 +182,10 @@
    "symptom": "path_loop",
    "layer": "L3",
    "causes": [
-    "routing_loop"
+    "routing_loop",
+    "link_flap"
    ],
-   "why": "packets bounce between two routers"
+   "why": "packets bounce between two routers; short loops with no static route appear while a link flaps"
   },
   {
    "symptom": "path_stops",
@@ -192,9 +196,11 @@
     "wrong_arp_entry",
     "bad_flow_rule",
     "link_down",
-    "vlan_mismatch"
+    "vlan_mismatch",
+    "wrong_default_gateway",
+    "ip_subnet_mismatch"
    ],
-   "why": "forwarding ends at one hop"
+   "why": "forwarding ends at one hop, or at a host with a wrong address or gateway"
   },
   {
    "symptom": "loss_single_dest",
@@ -204,7 +210,8 @@
     "duplicate_ip",
     "wrong_arp_entry",
     "vlan_mismatch",
-    "acl_drop"
+    "acl_drop",
+    "bgp_session_failure"
    ],
    "why": "only one destination fails, from every source"
   },
@@ -238,9 +245,13 @@
     "link_down",
     "degraded_link",
     "vlan_mismatch",
-    "link_flap"
+    "link_flap",
+    "wrong_default_gateway",
+    "ip_subnet_mismatch",
+    "wrong_arp_entry",
+    "bad_flow_rule"
    ],
-   "why": "many sources and destinations fail"
+   "why": "many sources and destinations fail; if every failing probe shares one host, look at that host"
   },
   {
    "symptom": "arp_unresolved",
@@ -249,9 +260,10 @@
     "vlan_mismatch",
     "link_down",
     "wrong_default_gateway",
-    "duplicate_ip"
+    "duplicate_ip",
+    "unidirectional_link"
    ],
-   "why": "the target no longer answers ARP in this broadcast domain"
+   "why": "the target no longer answers ARP in this broadcast domain, or the link passes frames one way only"
   },
   {
    "symptom": "arp_mac_changed",
@@ -283,9 +295,10 @@
    "layer": "L2",
    "causes": [
     "l2_loop",
-    "duplicate_ip"
+    "duplicate_ip",
+    "link_down"
    ],
-   "why": "MACs flip between ports"
+   "why": "MACs flip between ports (a loop), or move once to the surviving port after a link went down"
   },
   {
    "symptom": "l2_traffic_anomaly",
@@ -303,7 +316,8 @@
     "unidirectional_link",
     "link_down",
     "ospf_timer_mismatch",
-    "acl_drop"
+    "acl_drop",
+    "l2_loop"
    ],
    "why": "an interface stopped receiving (one link only; several redundant trunks at once points at a loop)"
   },
@@ -323,7 +337,7 @@
     "link_flap",
     "unidirectional_link"
    ],
-   "why": "LLDP lost the link"
+   "why": "LLDP lost the link (switch-to-switch links only)"
   },
   {
    "symptom": "if_errors",

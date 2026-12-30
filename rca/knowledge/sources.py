@@ -23,7 +23,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from ..paths import KB_SOURCES, REPO
 
-DOCS = os.path.join(REPO, "kb", "documents")
+DOCS = os.path.join(REPO, "build", "kb-documents")  # not in git
 FILES = {"spec": "spec.md", "impl": "impl.md"}
 TAGS = ("layer", "protocol", "states", "signals", "causes")
 

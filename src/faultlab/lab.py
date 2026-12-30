@@ -10,25 +10,28 @@ Two backends share one interface:
 
 OVS bridges live in the root namespace for both, so switch commands run there.
 """
+import ipaddress
 import json
+import os
 import shlex
 import subprocess
 import time
 
+TESTBED = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+TOPOLOGIES = os.path.join(TESTBED, "topologies", "build")
+STATE = "/var/tmp/faultlab"  # controller logs and locks; survives a reboot, unlike /tmp
+
 
 class Lab:
-    def __init__(self, inventory_path, backend="clab", lab_name=None, frr_logdir=None):
-        with open(inventory_path) as f:
+    def __init__(self, topology, backend="clab"):
+        with open(os.path.join(TOPOLOGIES, topology, "inventory.json")) as f:
             self.inv = json.load(f)
-        self.nodes = self.inv["nodes"]
-        self.backend = backend
-        self.lab_name = lab_name or self.inv["name"]
-        self.frr_logdir = frr_logdir or "/var/tmp/faultlab"
+        self.name, self.nodes, self.backend = self.inv["name"], self.inv["nodes"], backend
         self.cmdlog = []  # every command that changed state, for the label
 
     # ---- naming -----------------------------------------------------------
     def netns(self, node):
-        return f"clab-{self.lab_name}-{node}" if self.backend == "clab" else node
+        return f"clab-{self.name}-{node}" if self.backend == "clab" else node
 
     def kind(self, node):
         return self.nodes[node]["kind"]
@@ -59,7 +62,7 @@ class Lab:
         for c in cmds:
             args += ["-c", c]
         if self.backend == "clab":
-            argv = ["docker", "exec", f"clab-{self.lab_name}-{node}", "vtysh"] + args
+            argv = ["docker", "exec", f"clab-{self.name}-{node}", "vtysh"] + args
         else:
             argv = ["vtysh", "-N", node] + args
         if log:
@@ -83,11 +86,11 @@ class Lab:
     def frr_log(self, node, offset):
         """Return (new_text, new_offset) of the node's FRR log file."""
         if self.backend == "clab":
-            argv = ["docker", "exec", f"clab-{self.lab_name}-{node}",
+            argv = ["docker", "exec", f"clab-{self.name}-{node}",
                     "sh", "-c", f"tail -c +{offset + 1} /tmp/frr.log 2>/dev/null"]
             rc, out, _ = self._run(argv)
             return out, offset + len(out.encode())
-        path = f"{self.frr_logdir}/{node}/frr.log"
+        path = f"{STATE}/{node}/frr.log"
         try:
             with open(path, "rb") as f:
                 f.seek(offset)
@@ -136,10 +139,5 @@ class Lab:
 
     def owner_of(self, prefix):
         """Routers directly attached to a prefix (so a static there is pointless)."""
-        return {r for r, i, d in self.ifaces("gw") if d.get("ip") and
-                _same_net(d["ip"], prefix)}
-
-
-def _same_net(ip_with_len, prefix):
-    import ipaddress
-    return ipaddress.ip_interface(ip_with_len).network == ipaddress.ip_network(prefix)
+        net = ipaddress.ip_network(prefix)
+        return {r for r, _, d in self.ifaces("gw") if ipaddress.ip_interface(d["ip"]).network == net}

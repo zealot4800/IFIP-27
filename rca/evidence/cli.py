@@ -1,59 +1,60 @@
-"""Compile incidents to evidence records and a dependency graph (JSON).
+"""Compile recorded incidents into evidence records: what the model will see, without asking it.
 
-  python -m rca compile INCIDENT_OR_DATASET_DIR [...] [--out OUT_DIR] \\
-      [--ref-seconds 20] [--print] [--testbed PATH/src]
+  python -m rca compile data/full/t2-leafspine/t2-dev-0000 --print    the records of one incident
+  python -m rca compile data/full                                     one summary line per incident
+      [--out DIR]    also write DIR/<incident>.evidence.json with the records and the dependency graph
 
-Writes <OUT_DIR>/<incident_id>.evidence.json (default OUT_DIR: ./evidence) and
-prints, per incident, the record count and a rough size comparison of raw
-telemetry against compiled evidence (characters / 4 as a token estimate; use
-the LLM's own tokenizer for the paper's RQ5 numbers).
+The summary compares the size of the raw telemetry with that of the records, at four
+characters to a token.
 """
 import argparse
 import json
 import os
 import sys
 
-from ..incident import Incident, find_incidents
-from ..paths import default_testbed
+from ..incident import load_incidents
 from .compiler import compile_incident
 from .detection import opening_record
+from .views import ev_line
+
+
+def tokens(characters):
+    return characters // 4
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="rca compile", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("paths", nargs="+")
-    ap.add_argument("--testbed", nargs="+", default=None)
-    ap.add_argument("--out", default="evidence")
-    ap.add_argument("--ref-seconds", type=float, default=20.0)
+    ap.add_argument("paths", nargs="+", metavar="DIR", help="incident or dataset folders")
     ap.add_argument("--print", action="store_true", help="print the evidence records")
+    ap.add_argument("--out", metavar="DIR", help="write the records and the graph there as JSON")
     a = ap.parse_args(argv)
-    testbed = a.testbed or default_testbed()
-    dirs = find_incidents(a.paths)
-    if not dirs:
-        print("no incident folders (with label.json) found", file=sys.stderr)
-        return 1
-    os.makedirs(a.out, exist_ok=True)
-    tot_raw = tot_ev = 0
-    for d in dirs:
-        inc = Incident(d, testbed, ref_seconds=a.ref_seconds)
-        c = compile_incident(inc)
-        with open(os.path.join(a.out, f"{inc.id}.evidence.json"), "w") as f:
-            json.dump(c, f, indent=1)
-        raw = sum(os.path.getsize(os.path.join(d, n)) for n in ("samples.jsonl", "controller.jsonl")
-                  if os.path.exists(os.path.join(d, n)))
-        ev = len(json.dumps(c["evidence"], separators=(",", ":")))
-        tot_raw, tot_ev = tot_raw + raw, tot_ev + ev
-        opener = opening_record(c["evidence"])
-        delay = f"{opener['t_first'] - inc.truth['t_inject']:+.1f}s" if opener else "-"
-        print(f"{inc.id}  {'+'.join(inc.truth['types']):22} {len(c['evidence']):3} records  "
-              f"raw ~{raw // 4:>7} tok  evidence ~{ev // 4:>5} tok  detected {bool(opener)!s:5} {delay}")
+    incidents, skipped = load_incidents(a.paths)
+    if not incidents:
+        raise SystemExit(f"no recorded incidents under {', '.join(a.paths)}")
+    if a.out:
+        os.makedirs(a.out, exist_ok=True)
+    raw_total = kept_total = 0
+    for inc in incidents:
+        compiled = compile_incident(inc)
+        evidence = compiled["evidence"]
+        raw = sum(os.path.getsize(os.path.join(inc.path, name)) for name in ("samples.jsonl", "controller.jsonl")
+                  if os.path.exists(os.path.join(inc.path, name)))
+        kept = len(json.dumps(evidence, separators=(",", ":")))
+        raw_total, kept_total = raw_total + raw, kept_total + kept
+        opener = opening_record(evidence)
+        print(f"{inc.id:26} {'+'.join(inc.truth['types']):24} {len(evidence):3} records  "
+              f"~{tokens(raw):7} -> ~{tokens(kept):5} tokens  "
+              + (f"opens {opener['t_first'] - inc.truth['t_inject']:+.1f} s after the injection" if opener else "stays quiet"))
         if a.print:
-            for e in c["evidence"]:
-                print("   ", json.dumps(e, separators=(",", ":")))
-    if len(dirs) > 1:
-        print(f"total: {len(dirs)} incidents, raw ~{tot_raw // 4} tok, evidence ~{tot_ev // 4} tok "
-              f"({tot_raw / max(1, tot_ev):.0f}x smaller)")
+            print("\n".join("  " + ev_line(e) for e in evidence))
+        if a.out:
+            with open(os.path.join(a.out, f"{inc.id}.evidence.json"), "w") as f:
+                json.dump(compiled, f, indent=1)
+        inc.unload()
+    if len(incidents) > 1:
+        print(f"{len(incidents)} incidents: ~{tokens(raw_total)} -> ~{tokens(kept_total)} tokens "
+              f"({raw_total / max(1, kept_total):.0f} times smaller)" + (f"; left out: {dict(skipped)}" if skipped else ""))
     return 0
 
 

@@ -20,10 +20,11 @@ import os
 import re
 import sys
 from collections import Counter
+from concurrent.futures import ProcessPoolExecutor
 
 from ..evidence import compile_incident
 from ..evidence.views import role_line, select_evidence
-from ..incident import CATALOGUE, load_incidents
+from ..incident import CATALOGUE, Incident, load_incidents
 from ..paths import KB_INDEX, KB_SOURCES
 
 SOURCES = {"spec.md": "spec", "impl.md": "impl", "runbooks.md": "runbook"}
@@ -148,15 +149,19 @@ class KB:
         return dict(Counter(c["partition"] for c in self.chunks))
 
 
+def _case_from(path):
+    inc = Incident(path)
+    return case_chunk(inc, compile_incident(inc))
+
+
 def build(folder, case_folders, case_split):
     chunks = load_sources()
     if case_folders:
         incidents, _ = load_incidents(case_folders, [case_split])
         if not incidents:
             raise SystemExit(f"no {case_split} incidents under {', '.join(case_folders)}")
-        for inc in incidents:
-            chunks.append(case_chunk(inc, compile_incident(inc)))
-            inc.unload()
+        with ProcessPoolExecutor() as pool:
+            chunks += pool.map(_case_from, [inc.path for inc in incidents], chunksize=8)
     os.makedirs(folder, exist_ok=True)
     with open(os.path.join(folder, "chunks.jsonl"), "w") as f:
         f.writelines(json.dumps(c) + "\n" for c in chunks)

@@ -8,8 +8,9 @@ and fixed metadata (root layer, symptom layer, fix). Every command that changes
 the lab goes through Lab.sh/config with log=True, so the label records the
 exact injection and revert commands.
 
-Faults that need tc netem (degraded_link) or the 8021q module are not tested on
-kernels without them; pick() still works, inject() reports the error.
+The order of the classes and of the random draws in pick() decides which
+incidents the plan contains and where they are placed: changing it changes the
+dataset. rca/incident.py has a copy of the names and layers.
 """
 import ipaddress
 import threading
@@ -18,13 +19,13 @@ import time
 REGISTRY = {}
 
 
-def fault(name, root, symptom, fix, needs=()):
-    def deco(cls):
+def fault(name, root, symptom, fix):
+    """Register a fault class under its name."""
+    def register(cls):
         cls.name, cls.root_layer, cls.symptom_layer, cls.fix = name, root, symptom, fix
-        cls.needs = needs
         REGISTRY[name] = cls()
         return cls
-    return deco
+    return register
 
 
 def _choice(rng, seq):
@@ -129,7 +130,7 @@ class LinkFlap(Fault):
         lab.sh(t["device"], f"ip link set dev {t['interface']} up", log=True)
 
 
-@fault("degraded_link", "L2", "L3", "raise OSPF cost; replace link", needs=("netem",))
+@fault("degraded_link", "L2", "L3", "raise OSPF cost; replace link")
 class Degraded(Fault):
     def pick(self, lab, rng):
         t = _link_end(lab, rng)
@@ -342,31 +343,28 @@ class DuplicateIp(Fault):
         return {"device": b, "interface": "eth1",
                 "params": {"stolen_ip": lab.nodes[a]["ip"], "owner": a}}
 
+    @staticmethod
+    def _announce(ip):
+        """Gratuitous ARP whose sender is the address itself, so that the neighbours' caches
+        flip to the announcing host. Linux only overrides an existing entry for a gratuitous
+        ARP; a plain request or ping from the address leaves a REACHABLE entry alone. Two
+        syntaxes: Thomas Habets' arping (-S source IP) and iputils/busybox (-s source IP)."""
+        return (f"arping -U -S {ip} -c 2 -I eth1 {ip} >/dev/null 2>&1; "
+                f"arping -U -s {ip} -c 2 -I eth1 {ip} >/dev/null 2>&1")
+
     def inject(self, lab, t):
-        ip = t["params"]["stolen_ip"]
-        a = ip.split("/")[0]
-        lab.sh(t["device"], f"ip addr add {ip} dev eth1", log=True, check=True)
-        # Announce the stolen address with a gratuitous ARP whose sender IP is
-        # that address, so neighbours' caches flip to the impostor. Linux only
-        # overrides an existing entry for a gratuitous ARP; a plain request or
-        # ping from the address leaves a REACHABLE entry alone. Two syntaxes:
-        # Thomas Habets' arping (-S source IP) and iputils/busybox (-s source IP).
-        lab.sh(t["device"], f"arping -U -S {a} -c 2 -I eth1 {a} >/dev/null 2>&1; "
-                            f"arping -U -s {a} -c 2 -I eth1 {a} >/dev/null 2>&1; "
-                            f"ping -c 2 -W 1 -I {a} {lab.nodes[t['device']]['gw']} >/dev/null 2>&1; true",
-               log=True)
+        address = t["params"]["stolen_ip"]
+        ip, gw = address.split("/")[0], lab.nodes[t["device"]]["gw"]
+        lab.sh(t["device"], f"ip addr add {address} dev eth1", log=True, check=True)
+        lab.sh(t["device"], f"{self._announce(ip)}; ping -c 2 -W 1 -I {ip} {gw} >/dev/null 2>&1; true", log=True)
         return {}
 
     def revert(self, lab, t, s):
-        ip = t["params"]["stolen_ip"]
-        a = ip.split("/")[0]
-        lab.sh(t["device"], f"ip addr del {ip} dev eth1", log=True)
-        # The rightful owner re-announces, as an operator would after removing
-        # the duplicate, so caches point back at it straight away.
-        owner = t["params"].get("owner")
-        if owner:
-            lab.sh(owner, f"arping -U -S {a} -c 2 -I eth1 {a} >/dev/null 2>&1; "
-                          f"arping -U -s {a} -c 2 -I eth1 {a} >/dev/null 2>&1; true", log=True)
+        address, owner = t["params"]["stolen_ip"], t["params"]["owner"]
+        lab.sh(t["device"], f"ip addr del {address} dev eth1", log=True)
+        # The rightful owner announces itself again, as an operator would have it do after
+        # removing the duplicate, so the caches point back at it straight away.
+        lab.sh(owner, f"{self._announce(address.split('/')[0])}; true", log=True)
 
 
 @fault("wrong_arp_entry", "L3", "L3", "flush entry")

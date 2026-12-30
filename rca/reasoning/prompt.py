@@ -7,7 +7,7 @@ from ..incident import CATALOGUE
 from ..knowledge.symptoms import redundant_trunk_anomalies, redundant_trunks
 
 # Part of the key of every stored answer: change it whenever the prompt text changes.
-PROMPT_VERSION = "2026-12-25.2"
+PROMPT_VERSION = "2026-12-29"
 
 SYSTEM = """You are a senior network operations engineer finding the root cause of one incident in an L2/L3 network (FRR routers running OSPF/BGP, Open vSwitch access switches under an OpenFlow controller, Linux hosts).
 
@@ -34,8 +34,9 @@ MAX_ITEMS = 8     # sessions and suspicious components listed
 
 def build_messages(inc, compiled, retrieved):
     sections = [
-        f"Incident {inc.id} on topology {inc.topology}. The reference window is the first "
-        f"{inc.ref_end - inc.t0:.0f} s of the recording; since_s counts from its end.",
+        # without its name, which tells the split: "normal" or "stress_composite"
+        f"An incident on topology {inc.topology}. The reference window is the first "
+        f"{inc.ref_end - inc.t0:.0f} s of the recording; since_s counts from the start of the recording.",
         topology_section(inc.inv),
         "Dependency graph facts:\n" + graph_section(inc, compiled),
         "Fault types (name, root layer, symptom layer):\n" + "\n".join(

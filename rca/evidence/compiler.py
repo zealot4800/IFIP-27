@@ -7,7 +7,7 @@ Each record says what changed against the reference (known good) window:
    "baseline": 1500, "t_first": ..., "t_last": ..., "since_s": 42.0,
    "count": 9, "severity": 1.0, "node": "if:dist2:eth2", "detail": {...}}
 
-Sources, all relative to the reference window (the first --ref-seconds of the
+Sources, all relative to the reference window (the first REF_SECONDS of the
 recording), one module each:
   routers      OSPF neighbours, BGP peers, routes, link state, MTU, counters and
                ARP tables; host ARP tables too (recordings from Dec 25 on)
