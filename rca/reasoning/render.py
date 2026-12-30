@@ -1,9 +1,8 @@
-"""Prompt sections: topology, dependency-graph facts, raw telemetry, fault menu.
+"""Prompt sections: topology, dependency-graph facts, fault menu.
 (Evidence records are rendered by rca.evidence.views.)
 
 Deterministic, so prompts are reproducible.
 """
-import json
 from collections import defaultdict
 
 from ..graph import tomography
@@ -107,58 +106,6 @@ def graph_block(inc, compiled, max_items=8):
     else:
         lines.append("No probe pair fails consistently in the incident window.")
     return "\n".join(lines)
-
-
-# ---------------------------------------------------------------- raw telemetry
-def _raw_records(inc):
-    for r in inc.samples:
-        yield r["t"], json.dumps(r, separators=(",", ":"))
-    for r in inc.ctrl:
-        yield r["t"], json.dumps(r, separators=(",", ":"))
-
-
-def raw_block(inc, budget_chars, mode="stride"):
-    """Raw samples and controller records as JSON lines, cut to budget_chars.
-
-    mode "stride" keeps every k-th record (whole window, thinned), "head" the
-    first records, "tail" the last ones. Times are shown relative to the start
-    of the recording.
-    """
-    recs = sorted(_raw_records(inc), key=lambda x: x[0])
-    t0 = inc.t0
-    lines = [f"{t - t0:7.2f} {s}" for t, s in recs]
-    total = sum(len(x) + 1 for x in lines)
-    kept = lines
-    if total > budget_chars:
-        if mode == "head":
-            kept, n = [], 0
-            for x in lines:
-                if n + len(x) + 1 > budget_chars:
-                    break
-                kept.append(x)
-                n += len(x) + 1
-        elif mode == "tail":
-            kept, n = [], 0
-            for x in reversed(lines):
-                if n + len(x) + 1 > budget_chars:
-                    break
-                kept.append(x)
-                n += len(x) + 1
-            kept.reverse()
-        else:
-            k = 2
-            while k < len(lines):
-                kept = lines[::k]
-                if sum(len(x) + 1 for x in kept) <= budget_chars:
-                    break
-                k += 1
-            kept = [x for x in kept if True]
-            n = sum(len(x) + 1 for x in kept)
-            while kept and n > budget_chars:  # single huge records
-                n -= len(kept.pop()) + 1
-    info = {"raw_records": len(lines), "raw_chars": total, "kept_records": len(kept),
-            "kept_chars": sum(len(x) + 1 for x in kept), "mode": mode}
-    return "\n".join(kept), info
 
 
 def fault_menu():

@@ -4,6 +4,7 @@ Deterministic, so prompts are reproducible.
 """
 import json
 
+MAX_RECORDS = 60  # evidence records in one prompt
 KEEP = ("id", "layer", "protocol", "kind", "signal", "device", "iface", "peer",
         "value", "baseline", "since_s", "count", "severity", "detail")
 
@@ -31,7 +32,7 @@ def ev_line(e):
     return json.dumps(ev_dict(e), separators=(",", ":"), default=str)
 
 
-def select_evidence(evidence, max_records=60, min_sev=0.0):
+def select_evidence(evidence, max_records=MAX_RECORDS, min_sev=0.0):
     """Highest-severity records first when there are too many, then back in ID order."""
     ev = [e for e in evidence if e["severity"] >= min_sev]
     if len(ev) > max_records:
@@ -39,7 +40,7 @@ def select_evidence(evidence, max_records=60, min_sev=0.0):
     return sorted(ev, key=lambda e: e["id"])
 
 
-def evidence_block(evidence, max_records=60):
+def evidence_block(evidence, max_records=MAX_RECORDS):
     sel = select_evidence(evidence, max_records)
     lines = [ev_line(e) for e in sel]
     if len(sel) < len(evidence):

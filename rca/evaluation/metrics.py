@@ -120,28 +120,3 @@ def score(rows):
                      for g, ix in groups.items() if ix}
     out["confusion"] = dict(Counter(f"{a}->{b}" for a, b in zip(yt, yp) if a != b).most_common(20))
     return out
-
-
-def fmt(name, s):
-    def pc(x):
-        return "  n/a" if x is None else f"{100 * x:5.1f}"
-    d = s.get("detection", {})
-    ls, ll = s.get("loc_strict", {}), s.get("loc_link", {})
-    lines = [
-        f"== {name}  ({s['n']} incidents, {d.get('n_normal', 0)} normal)",
-        f"  detection   P {pc(d.get('precision'))}  R {pc(d.get('recall'))}  "
-        f"F1 {pc(d.get('f1'))}  false-alarm {pc(d.get('false_alarm_rate'))}  "
-        f"median delay {d['delay_s_median']:.1f} s" if d.get("delay_s_median") is not None else
-        f"  detection   P {pc(d.get('precision'))}  R {pc(d.get('recall'))}  "
-        f"F1 {pc(d.get('f1'))}  false-alarm {pc(d.get('false_alarm_rate'))}  delay n/a",
-        f"  diagnosis   type acc {pc(s.get('type_accuracy'))}  macro-F1 "
-        f"{pc(s.get('type_macro_f1'))}  layer acc {pc(s.get('layer_accuracy'))}",
-        f"  location    device top1 {pc(ls.get('device_top1'))} top3 {pc(ls.get('device_top3'))}"
-        f"  iface top1 {pc(ls.get('iface_top1'))} top3 {pc(ls.get('iface_top3'))}  (strict)",
-        f"              device top1 {pc(ll.get('device_top1'))} top3 {pc(ll.get('device_top3'))}"
-        f"  iface top1 {pc(ll.get('iface_top1'))} top3 {pc(ll.get('iface_top3'))}  (either link end)",
-    ]
-    if s.get("groups"):
-        lines.append("  groups      " + "  ".join(f"{g}: {pc(v['acc'])} (n={v['n']})"
-                                                 for g, v in s["groups"].items()))
-    return "\n".join(lines)

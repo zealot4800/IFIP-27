@@ -2,7 +2,7 @@
 
   python -m rca compile    incidents to evidence records and a dependency graph (JSON)
   python -m rca kb         build or list the knowledge-base index
-  python -m rca evaluate   score the baselines, the pipeline and its ablations
+  python -m rca evaluate   score XLRCA on labelled incidents
   python -m rca explain    why the grounding checker accepted or rejected an answer
 
 Add --help to any of them for its options.

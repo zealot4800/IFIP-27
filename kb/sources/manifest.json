@@ -1,0 +1,1423 @@
+{
+ "_about": "Documents and excerpts for spec.md and impl.md. Rebuild with: python -m rca.knowledge.sources build. Titles and tags are ours; text comes from the documents.",
+ "documents": {
+  "rfc2328.txt": {
+   "title": "RFC 2328 (OSPF Version 2)",
+   "url": "https://www.rfc-editor.org/rfc/rfc2328.txt",
+   "version": "RFC",
+   "format": "rfc",
+   "license": "IETF Trust / RFC Editor: RFC text may be reproduced",
+   "sha256": "981690e297fbba9e8ef655802552b5529cb17f1ffe790ad2d55706cc522ff50c"
+  },
+  "rfc4271.txt": {
+   "title": "RFC 4271 (BGP-4)",
+   "url": "https://www.rfc-editor.org/rfc/rfc4271.txt",
+   "version": "RFC",
+   "format": "rfc",
+   "license": "IETF Trust / RFC Editor: RFC text may be reproduced",
+   "sha256": "98b851146abcd56ecbb398dd1a818bcde2dcac6fde3d901c423d988f86eaab76"
+  },
+  "rfc826.txt": {
+   "title": "RFC 826 (ARP)",
+   "url": "https://www.rfc-editor.org/rfc/rfc826.txt",
+   "version": "RFC",
+   "format": "rfc",
+   "license": "IETF Trust / RFC Editor: RFC text may be reproduced",
+   "sha256": "01bc62fe6a37e90f1246ac43e8e145f1322b4ed1474836145c3da93d2bd3c8a6"
+  },
+  "rfc1812.txt": {
+   "title": "RFC 1812 (Requirements for IP Version 4 Routers)",
+   "url": "https://www.rfc-editor.org/rfc/rfc1812.txt",
+   "version": "RFC",
+   "format": "rfc",
+   "license": "IETF Trust / RFC Editor: RFC text may be reproduced",
+   "sha256": "72c2c27fecd3eef085f978a8c0ee5f364877708bfc0251af1c8437b56ad2f56d"
+  },
+  "rfc1122.txt": {
+   "title": "RFC 1122 (Requirements for Internet Hosts)",
+   "url": "https://www.rfc-editor.org/rfc/rfc1122.txt",
+   "version": "RFC",
+   "format": "rfc",
+   "license": "IETF Trust / RFC Editor: RFC text may be reproduced",
+   "sha256": "9f526e6bebc868324fedb90aebbcf6e5b15c53fd373ca5d5ce1c2cdcd264e04f"
+  },
+  "rfc5171.txt": {
+   "title": "RFC 5171 (Cisco UDLD)",
+   "url": "https://www.rfc-editor.org/rfc/rfc5171.txt",
+   "version": "RFC",
+   "format": "rfc",
+   "license": "IETF Trust / RFC Editor: RFC text may be reproduced",
+   "sha256": "b10d3ad06d76dd847c66de9b59ca511c65ba1e31ae494a94da6c62b6e4eb8736"
+  },
+  "rfc5227.txt": {
+   "title": "RFC 5227 (IPv4 Address Conflict Detection)",
+   "url": "https://www.rfc-editor.org/rfc/rfc5227.txt",
+   "version": "RFC",
+   "format": "rfc",
+   "license": "IETF Trust / RFC Editor: RFC text may be reproduced",
+   "sha256": "bfe6de915c68fddffa6bee54dd217a377d2c694c4233cef1696c936d4202ecd4"
+  },
+  "rfc2151.txt": {
+   "title": "RFC 2151 (Internet and TCP/IP Tools)",
+   "url": "https://www.rfc-editor.org/rfc/rfc2151.txt",
+   "version": "RFC",
+   "format": "rfc",
+   "license": "IETF Trust / RFC Editor: RFC text may be reproduced",
+   "sha256": "dd194a685fea490195ee9d7f7a4fe68967b6fc2561eb9f72c28e04253034bf2b"
+  },
+  "rfc2923.txt": {
+   "title": "RFC 2923 (TCP Problems with Path MTU Discovery)",
+   "url": "https://www.rfc-editor.org/rfc/rfc2923.txt",
+   "version": "RFC",
+   "format": "rfc",
+   "license": "IETF Trust / RFC Editor: RFC text may be reproduced",
+   "sha256": "d71f88438b257d0f735276427afe0fcfa3084d19c9fc1d22036a5bc0d04a19f4"
+  },
+  "frr-ospfd.rst": {
+   "title": "FRR 10.2.1 user guide, OSPFv2",
+   "url": "https://raw.githubusercontent.com/FRRouting/frr/frr-10.2.1/doc/user/ospfd.rst",
+   "version": "10.2.1",
+   "format": "rst",
+   "license": "GPL-2.0-or-later",
+   "sha256": "d9a9d9208090016f8705b9c5a58bc5a5e5c011acc5353dc610a78cf307fa2ea7"
+  },
+  "frr-bgp.rst": {
+   "title": "FRR 10.2.1 user guide, BGP",
+   "url": "https://raw.githubusercontent.com/FRRouting/frr/frr-10.2.1/doc/user/bgp.rst",
+   "version": "10.2.1",
+   "format": "rst",
+   "license": "GPL-2.0-or-later",
+   "sha256": "c30cd49305e83c1e3c11c28fdba0799e53c11db1b3ef05c2deea7247a9c88abc"
+  },
+  "frr-zebra.rst": {
+   "title": "FRR 10.2.1 user guide, Zebra",
+   "url": "https://raw.githubusercontent.com/FRRouting/frr/frr-10.2.1/doc/user/zebra.rst",
+   "version": "10.2.1",
+   "format": "rst",
+   "license": "GPL-2.0-or-later",
+   "sha256": "6236c80d54d8fb7844350ddf1effece8dd58fef2cd71465cfb1303aad38134e0"
+  },
+  "frr-static.rst": {
+   "title": "FRR 10.2.1 user guide, STATIC",
+   "url": "https://raw.githubusercontent.com/FRRouting/frr/frr-10.2.1/doc/user/static.rst",
+   "version": "10.2.1",
+   "format": "rst",
+   "license": "GPL-2.0-or-later",
+   "sha256": "64a739aabae1657239499cffd1c6b7ab424631aa43c20f6e449c258ba87b8e32"
+  },
+  "frr-ospf_packet.c": {
+   "title": "FRR 10.2.1 source code",
+   "url": "https://raw.githubusercontent.com/FRRouting/frr/frr-10.2.1/ospfd/ospf_packet.c",
+   "version": "10.2.1",
+   "format": "code",
+   "license": "GPL-2.0-or-later",
+   "sha256": "4ea7c4c3cedd715b11bd2e034ad137fac95e284e393e56d82e28e7088c0904d7"
+  },
+  "frr-ospf_nsm.c": {
+   "title": "FRR 10.2.1 source code",
+   "url": "https://raw.githubusercontent.com/FRRouting/frr/frr-10.2.1/ospfd/ospf_nsm.c",
+   "version": "10.2.1",
+   "format": "code",
+   "license": "GPL-2.0-or-later",
+   "sha256": "c4036330e7b4e5c158f9f4a7f2b1917590048c9b27d64c4448f25e9e123f7598"
+  },
+  "frr-bgp_fsm.c": {
+   "title": "FRR 10.2.1 source code",
+   "url": "https://raw.githubusercontent.com/FRRouting/frr/frr-10.2.1/bgpd/bgp_fsm.c",
+   "version": "10.2.1",
+   "format": "code",
+   "license": "GPL-2.0-or-later",
+   "sha256": "4bfd96efe7d7926a294a1301078280fb1e5ecf1663b9ffe0d0cff85470911ada"
+  },
+  "ipr-ip-link.8.in": {
+   "title": "iproute2 6.1.0 manual, ip-link(8)",
+   "url": "https://raw.githubusercontent.com/iproute2/iproute2/v6.1.0/man/man8/ip-link.8.in",
+   "version": "6.1.0",
+   "format": "man",
+   "license": "GPL-2.0",
+   "sha256": "852cb70c6dc823e76ea562e43792417de933b064aa33b709e2a6a46db4493e6c"
+  },
+  "ipr-ip-neighbour.8": {
+   "title": "iproute2 6.1.0 manual, ip-neighbour(8)",
+   "url": "https://raw.githubusercontent.com/iproute2/iproute2/v6.1.0/man/man8/ip-neighbour.8",
+   "version": "6.1.0",
+   "format": "man",
+   "license": "GPL-2.0",
+   "sha256": "26507939e833486c2eca972f77e87d0a50fac743b126d4c7f604641c2a9e7c66"
+  },
+  "ipr-ip-route.8.in": {
+   "title": "iproute2 6.1.0 manual, ip-route(8)",
+   "url": "https://raw.githubusercontent.com/iproute2/iproute2/v6.1.0/man/man8/ip-route.8.in",
+   "version": "6.1.0",
+   "format": "man",
+   "license": "GPL-2.0",
+   "sha256": "6ce62e95e4a28c2cc66c6fe6a8301697ddb2bf93aa3e714b5b5037a466587bfd"
+  },
+  "ipr-tc-netem.8": {
+   "title": "iproute2 6.1.0 manual, tc-netem(8)",
+   "url": "https://raw.githubusercontent.com/iproute2/iproute2/v6.1.0/man/man8/tc-netem.8",
+   "version": "6.1.0",
+   "format": "man",
+   "license": "GPL-2.0",
+   "sha256": "7e1e89f3aa7e5ec04160cd9fd2dab0b7ffb157a9394ddee550f089897bc965e4"
+  },
+  "ovs-vswitch.xml": {
+   "title": "Open vSwitch 3.3.9 database manual, ovs-vswitchd.conf.db(5)",
+   "url": "https://raw.githubusercontent.com/openvswitch/ovs/v3.3.9/vswitchd/vswitch.xml",
+   "version": "3.3.9",
+   "format": "xml",
+   "license": "Apache-2.0",
+   "sha256": "3c248b1e37fb99d5134955e98320beb71b67a50f9a54bf472e04915573b6c963"
+  },
+  "ovs-ofctl.8.in": {
+   "title": "Open vSwitch 3.3.9 manual, ovs-ofctl(8)",
+   "url": "https://raw.githubusercontent.com/openvswitch/ovs/v3.3.9/utilities/ovs-ofctl.8.in",
+   "version": "3.3.9",
+   "format": "man",
+   "license": "Apache-2.0",
+   "sha256": "01fd4c5d1f2f0c5759725c825786a4b487c91dd159851dafe0f10f5c95f968f9"
+  },
+  "ovs-issues.rst": {
+   "title": "Open vSwitch 3.3.9 FAQ",
+   "url": "https://raw.githubusercontent.com/openvswitch/ovs/v3.3.9/Documentation/faq/issues.rst",
+   "version": "3.3.9",
+   "format": "rst",
+   "license": "Apache-2.0",
+   "sha256": "136f601cc5b7a7009db31b0b9534aed586eb264e485c54f919d07a389bceb04f"
+  },
+  "kernel-operstates.rst": {
+   "title": "Linux 6.8 kernel documentation, Operational States",
+   "url": "https://raw.githubusercontent.com/torvalds/linux/v6.8/Documentation/networking/operstates.rst",
+   "version": "6.8",
+   "format": "rst",
+   "license": "GPL-2.0",
+   "sha256": "b07bfcf1f2f9013d82b55148f3cf172609a1b07ed7397f46214167a9ac987552"
+  },
+  "kernel-if_link.h": {
+   "title": "Linux 6.8 if_link.h, struct rtnl_link_stats64",
+   "url": "https://raw.githubusercontent.com/torvalds/linux/v6.8/include/uapi/linux/if_link.h",
+   "version": "6.8",
+   "format": "comment",
+   "license": "GPL-2.0 WITH Linux-syscall-note",
+   "sha256": "ee5135cc957eb44e5abc4e8418e6de93a39d60b34d3aeb7be26570f8562c9afb"
+  },
+  "iptables.8": {
+   "title": "iptables 1.8.10 manual, iptables(8)",
+   "url": "https://packages.ubuntu.com/noble/iptables",
+   "version": "1.8.10-3ubuntu2",
+   "format": "man",
+   "license": "GPL-2.0",
+   "sha256": "82c7656c8a2bd52ec27b6c328d1291962603140d91104099da21638b9177e538",
+   "local": "/usr/share/man/man8/iptables.8.gz"
+  }
+ },
+ "entries": [
+  {
+   "id": "spec.ospf.nsm",
+   "partition": "spec",
+   "title": "OSPF neighbour states",
+   "layer": "L3",
+   "protocol": "ospf",
+   "states": [
+    "Down",
+    "Attempt",
+    "Init",
+    "2-Way",
+    "ExStart",
+    "Exchange",
+    "Loading",
+    "Full"
+   ],
+   "signals": [
+    "ospf_neighbor_state",
+    "log_ospf_adjchg"
+   ],
+   "causes": [],
+   "text": [
+    {
+     "doc": "rfc2328.txt",
+     "section": "section 10.1",
+     "from": "The graph in Figure 13 shows the forming of an adjacency.",
+     "to": "At this point the adjacency is listed in LSAs."
+    },
+    {
+     "doc": "rfc2328.txt",
+     "section": "section 10.1",
+     "from": "Init In this state, an Hello packet has recently been seen from the neighbor.",
+     "to": "did not appear in the neighbor's Hello packet)."
+    }
+   ]
+  },
+  {
+   "id": "spec.ospf.hello-checks",
+   "partition": "spec",
+   "title": "OSPF: checks on a received Hello packet",
+   "layer": "L3",
+   "protocol": "ospf",
+   "states": [
+    "Down",
+    "Init"
+   ],
+   "signals": [
+    "log_ospf_hello_mismatch",
+    "log_ospf_dead_mismatch",
+    "log_ospf_netmask_mismatch",
+    "ospf_neighbor_state"
+   ],
+   "causes": [
+    "ospf_timer_mismatch",
+    "ip_subnet_mismatch"
+   ],
+   "text": [
+    {
+     "doc": "rfc2328.txt",
+     "section": "section 10.5",
+     "from": "Next, the values of the Network Mask, HelloInterval,",
+     "to": "Hello Packet should be ignored."
+    }
+   ]
+  },
+  {
+   "id": "spec.ospf.one-way",
+   "partition": "spec",
+   "title": "OSPF: a Hello that does not list the receiving router",
+   "layer": "L3",
+   "protocol": "ospf",
+   "states": [
+    "Init"
+   ],
+   "signals": [
+    "ospf_neighbor_state",
+    "log_ospf_adjchg"
+   ],
+   "causes": [
+    "unidirectional_link",
+    "acl_drop"
+   ],
+   "text": [
+    {
+     "doc": "rfc2328.txt",
+     "section": "section 10.5",
+     "from": "Then the list of neighbors contained in the Hello Packet is examined.",
+     "to": "of the packet stops."
+    },
+    {
+     "doc": "rfc2328.txt",
+     "section": "section 10.3",
+     "from": "State(s): 2-Way or greater Event: 1-WayReceived",
+     "to": "list and Link state request list are cleared of LSAs."
+    }
+   ]
+  },
+  {
+   "id": "spec.ospf.dead-interval",
+   "partition": "spec",
+   "title": "OSPF: inactivity timer forces a neighbour Down",
+   "layer": "L3",
+   "protocol": "ospf",
+   "states": [
+    "Full",
+    "Down"
+   ],
+   "signals": [
+    "ospf_neighbor_state",
+    "log_ospf_adjchg",
+    "route_withdrawn",
+    "route_nexthop_changed"
+   ],
+   "causes": [
+    "link_down",
+    "unidirectional_link",
+    "ospf_timer_mismatch",
+    "ospf_area_mismatch",
+    "acl_drop",
+    "vlan_mismatch",
+    "ip_subnet_mismatch"
+   ],
+   "text": [
+    {
+     "doc": "rfc2328.txt",
+     "section": "section 10.3",
+     "from": "State(s): Any state Event: InactivityTimer",
+     "to": "list and Link state request list are cleared of LSAs."
+    }
+   ]
+  },
+  {
+   "id": "spec.ospf.dbd-mtu",
+   "partition": "spec",
+   "title": "OSPF: MTU check on Database Description packets",
+   "layer": "L3",
+   "protocol": "ospf",
+   "states": [
+    "ExStart",
+    "Exchange"
+   ],
+   "signals": [
+    "ospf_neighbor_state",
+    "log_ospf_mtu_mismatch",
+    "mtu"
+   ],
+   "causes": [
+    "mtu_mismatch"
+   ],
+   "text": [
+    {
+     "doc": "rfc2328.txt",
+     "section": "section 10.6",
+     "from": "If the Interface MTU field in the Database Description packet",
+     "to": "Database Description packet is rejected."
+    },
+    {
+     "doc": "rfc2328.txt",
+     "section": "appendix A.3.3",
+     "from": "The size in bytes of the largest IP datagram that can be sent out the associated interface",
+     "to": "without fragmentation."
+    }
+   ]
+  },
+  {
+   "id": "spec.ospf.area",
+   "partition": "spec",
+   "title": "OSPF: Area ID and subnet checks on a received packet",
+   "layer": "L3",
+   "protocol": "ospf",
+   "states": [
+    "Down"
+   ],
+   "signals": [
+    "log_ospf_area_mismatch",
+    "ospf_neighbor_state",
+    "log_ospf_no_interface"
+   ],
+   "causes": [
+    "ospf_area_mismatch",
+    "ip_subnet_mismatch"
+   ],
+   "text": [
+    {
+     "doc": "rfc2328.txt",
+     "section": "section 8.2",
+     "from": "Next, the OSPF packet header is verified.",
+     "to": "assigned at all."
+    }
+   ]
+  },
+  {
+   "id": "spec.ospf.spf-effects",
+   "partition": "spec",
+   "title": "OSPF: the routing table is rebuilt from the link-state database",
+   "layer": "L3",
+   "protocol": "ospf",
+   "signals": [
+    "route_nexthop_changed",
+    "route_withdrawn",
+    "route_added"
+   ],
+   "causes": [],
+   "text": [
+    {
+     "doc": "rfc2328.txt",
+     "section": "section 16",
+     "from": "This section details the OSPF routing table calculation.",
+     "to": "building its routing table step by step."
+    },
+    {
+     "doc": "rfc2328.txt",
+     "section": "section 16",
+     "from": "The present routing table is invalidated.",
+     "to": "so that changes in routing table entries can be identified."
+    }
+   ]
+  },
+  {
+   "id": "spec.bgp.fsm",
+   "partition": "spec",
+   "title": "BGP: session states and hold timer expiry",
+   "layer": "L3",
+   "protocol": "bgp",
+   "states": [
+    "Idle",
+    "Connect",
+    "Active",
+    "OpenSent",
+    "OpenConfirm",
+    "Established"
+   ],
+   "signals": [
+    "bgp_peer_state",
+    "log_bgp_adjchange",
+    "log_bgp_notification",
+    "bgp_prefixes_rcvd"
+   ],
+   "causes": [
+    "bgp_session_failure",
+    "acl_drop"
+   ],
+   "text": [
+    {
+     "doc": "rfc4271.txt",
+     "section": "section 8.2.2",
+     "from": "Active State: In this state, BGP FSM is trying to acquire a peer by listening for, and accepting, a TCP connection.",
+     "to": "a TCP connection."
+    },
+    {
+     "doc": "rfc4271.txt",
+     "section": "section 8.2.2",
+     "from": "In the Established state, the BGP FSM can exchange UPDATE,",
+     "to": "messages with its peer."
+    },
+    {
+     "doc": "rfc4271.txt",
+     "section": "section 8.2.2",
+     "from": "If the HoldTimer_Expires event occurs (Event 10), the local system:",
+     "to": "changes its state to Idle."
+    }
+   ]
+  },
+  {
+   "id": "spec.bgp.open",
+   "partition": "spec",
+   "title": "BGP: OPEN message errors",
+   "layer": "L3",
+   "protocol": "bgp",
+   "states": [
+    "OpenSent",
+    "Idle"
+   ],
+   "signals": [
+    "log_bgp_notification",
+    "log_bgp_bad_open",
+    "bgp_peer_config"
+   ],
+   "causes": [
+    "bgp_session_failure"
+   ],
+   "text": [
+    {
+     "doc": "rfc4271.txt",
+     "section": "section 6.2",
+     "from": "All errors detected while processing the OPEN message MUST be",
+     "to": "nature of the error."
+    },
+    {
+     "doc": "rfc4271.txt",
+     "section": "section 6.2",
+     "from": "If the Autonomous System field of the OPEN message is unacceptable,",
+     "to": "MUST be set to Bad Peer AS."
+    }
+   ]
+  },
+  {
+   "id": "spec.arp",
+   "partition": "spec",
+   "title": "ARP: a received packet updates the translation table",
+   "layer": "L3",
+   "protocol": "arp",
+   "signals": [
+    "arp_mac_changed",
+    "arp_unresolved",
+    "arp_static_entry"
+   ],
+   "causes": [
+    "duplicate_ip",
+    "wrong_arp_entry"
+   ],
+   "text": [
+    {
+     "doc": "rfc826.txt",
+     "section": "Packet Reception",
+     "from": "Notice that the <protocol type, sender protocol address, sender",
+     "to": "supersedes the old one."
+    }
+   ]
+  },
+  {
+   "id": "spec.arp.conflict",
+   "partition": "spec",
+   "title": "ARP: detecting an address conflict",
+   "layer": "L3",
+   "protocol": "arp",
+   "signals": [
+    "arp_mac_changed"
+   ],
+   "causes": [
+    "duplicate_ip"
+   ],
+   "text": [
+    {
+     "doc": "rfc5227.txt",
+     "section": "section 2.4",
+     "from": "At any time, if a host receives an ARP packet",
+     "to": "is validly using this address."
+    }
+   ]
+  },
+  {
+   "id": "spec.ethernet.mtu",
+   "partition": "spec",
+   "title": "Path MTU black holes",
+   "layer": "L2",
+   "protocol": "eth",
+   "signals": [
+    "mtu",
+    "probe_loss"
+   ],
+   "causes": [
+    "mtu_mismatch"
+   ],
+   "text": [
+    {
+     "doc": "rfc2923.txt",
+     "section": "section 2.1",
+     "from": "A host performs Path MTU Discovery by sending out as large a",
+     "to": "based on the ICMP message."
+    },
+    {
+     "doc": "rfc2923.txt",
+     "section": "section 2.1",
+     "from": "PMTUD, as documented in [RFC1191], fails when",
+     "to": "PMTUD black hole."
+    }
+   ]
+  },
+  {
+   "id": "spec.ip.forwarding",
+   "partition": "spec",
+   "title": "IP forwarding: longest match",
+   "layer": "L3",
+   "protocol": "ip",
+   "signals": [
+    "route_static_added",
+    "route_blackhole",
+    "route_nexthop_changed",
+    "path_stops_at"
+   ],
+   "causes": [
+    "static_route_blackhole",
+    "routing_loop"
+   ],
+   "text": [
+    {
+     "doc": "rfc1812.txt",
+     "section": "section 5.2.4.3",
+     "from": "If the set ever becomes empty, the packet is discarded",
+     "to": "destination is unreachable."
+    },
+    {
+     "doc": "rfc1812.txt",
+     "section": "section 5.2.4.3",
+     "from": "Longest Match is a refinement of Basic Match, described",
+     "to": "prefix length is longest."
+    }
+   ]
+  },
+  {
+   "id": "spec.ip.ttl-loop",
+   "partition": "spec",
+   "title": "IP forwarding: TTL and looping packets",
+   "layer": "L3",
+   "protocol": "icmp",
+   "signals": [
+    "path_loop",
+    "probe_loss"
+   ],
+   "causes": [
+    "routing_loop"
+   ],
+   "text": [
+    {
+     "doc": "rfc1812.txt",
+     "section": "section 5.3.1",
+     "from": "If the TTL is reduced to zero (or less), the packet MUST be discarded",
+     "to": "message to the source."
+    },
+    {
+     "doc": "rfc1812.txt",
+     "section": "section 5.3.1",
+     "from": "Its hop count function is critical",
+     "to": "loop infinitely in the network."
+    }
+   ]
+  },
+  {
+   "id": "spec.ip.interface-down",
+   "partition": "spec",
+   "title": "IP forwarding: what a router does when an interface fails",
+   "layer": "L3",
+   "protocol": "ip",
+   "signals": [
+    "route_withdrawn",
+    "route_nexthop_changed",
+    "route_connected_changed"
+   ],
+   "causes": [
+    "link_down",
+    "link_flap"
+   ],
+   "text": [
+    {
+     "doc": "rfc1812.txt",
+     "section": "section 5.3.12.3",
+     "from": "It MUST disable all static routes that make use of that interface.",
+     "to": "add it to its forwarding database."
+    }
+   ]
+  },
+  {
+   "id": "spec.icmp.traceroute",
+   "partition": "spec",
+   "title": "How traceroute finds the path",
+   "layer": "L3",
+   "protocol": "icmp",
+   "signals": [
+    "probe_loss",
+    "path_stops_at",
+    "path_loop"
+   ],
+   "causes": [
+    "link_down",
+    "static_route_blackhole",
+    "acl_drop",
+    "wrong_arp_entry",
+    "bad_flow_rule",
+    "routing_loop"
+   ],
+   "text": [
+    {
+     "doc": "rfc2151.txt",
+     "section": "section 3.4",
+     "from": "Using the default settings, three datagrams are sent,",
+     "to": "signals the Traceroute program that it is finished!"
+    }
+   ]
+  },
+  {
+   "id": "spec.host.gateway",
+   "partition": "spec",
+   "title": "Hosts: default gateway",
+   "layer": "L3",
+   "protocol": "ip",
+   "signals": [
+    "probe_loss",
+    "arp_unresolved"
+   ],
+   "causes": [
+    "wrong_default_gateway"
+   ],
+   "text": [
+    {
+     "doc": "rfc1122.txt",
+     "section": "section 3.3.1.2",
+     "from": "If the route cache contains no information for a particular destination,",
+     "to": "Route Cache entry."
+    },
+    {
+     "doc": "rfc1122.txt",
+     "section": "section 3.3.1.2",
+     "from": "If that gateway is not the best next hop to the destination,",
+     "to": "message to the source host."
+    }
+   ]
+  },
+  {
+   "id": "spec.link.unidirectional",
+   "partition": "spec",
+   "title": "Unidirectional links",
+   "layer": "L2",
+   "protocol": "eth",
+   "states": [
+    "Init"
+   ],
+   "signals": [
+    "lldp_unidirectional",
+    "ospf_neighbor_state",
+    "if_rx_stopped",
+    "sw_port_rx_stopped"
+   ],
+   "causes": [
+    "unidirectional_link",
+    "l2_loop"
+   ],
+   "text": [
+    {
+     "doc": "rfc5171.txt",
+     "section": "section 1",
+     "from": "Issues arise when, due to mis-wirings or to hardware faults, the",
+     "to": "reliable two-way communication between peers."
+    },
+    {
+     "doc": "rfc5171.txt",
+     "section": "section 2",
+     "from": "The UniDirectional Link Detection protocol (often referred to in",
+     "to": "other protocol malfunctions."
+    }
+   ]
+  },
+  {
+   "id": "impl.frr.ospf-neighbor",
+   "partition": "impl",
+   "title": "FRR: OSPF neighbour state-change log message",
+   "layer": "L3",
+   "protocol": "ospf",
+   "states": [
+    "Init",
+    "2-Way",
+    "ExStart",
+    "Exchange",
+    "Full"
+   ],
+   "signals": [
+    "ospf_neighbor_state",
+    "log_ospf_adjchg"
+   ],
+   "causes": [],
+   "text": [
+    {
+     "doc": "frr-ospf_nsm.c",
+     "section": "ospfd/ospf_nsm.c",
+     "strings": [
+      "AdjChg: Nbr %pI4, NbrIP %pI4 (%s) on %s: %s -> %s (%s)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "impl.frr.ospf-log-timers",
+   "partition": "impl",
+   "title": "FRR: log messages for OSPF timer mismatches",
+   "layer": "L3",
+   "protocol": "ospf",
+   "signals": [
+    "log_ospf_hello_mismatch",
+    "log_ospf_dead_mismatch"
+   ],
+   "causes": [
+    "ospf_timer_mismatch"
+   ],
+   "text": [
+    {
+     "doc": "frr-ospf_packet.c",
+     "section": "ospfd/ospf_packet.c",
+     "strings": [
+      "Packet %pI4 [Hello:RECV]: HelloInterval mismatch on %s (expected %u, but received %u).",
+      "Packet %pI4 [Hello:RECV]: RouterDeadInterval mismatch on %s (expected %u, but received %u)."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "impl.frr.ospf-log-netmask",
+   "partition": "impl",
+   "title": "FRR: log message for an OSPF network mask mismatch",
+   "layer": "L3",
+   "protocol": "ospf",
+   "signals": [
+    "log_ospf_netmask_mismatch",
+    "log_ospf_no_interface"
+   ],
+   "causes": [
+    "ip_subnet_mismatch"
+   ],
+   "text": [
+    {
+     "doc": "frr-ospf_packet.c",
+     "section": "ospfd/ospf_packet.c",
+     "strings": [
+      "Packet %pI4 [Hello:RECV]: NetworkMask mismatch on %s (configured prefix length is %d, but hello packet indicates %d)."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "impl.frr.ospf-log-area",
+   "partition": "impl",
+   "title": "FRR: log message for an OSPF area mismatch",
+   "layer": "L3",
+   "protocol": "ospf",
+   "signals": [
+    "log_ospf_area_mismatch"
+   ],
+   "causes": [
+    "ospf_area_mismatch"
+   ],
+   "text": [
+    {
+     "doc": "frr-ospf_packet.c",
+     "section": "ospfd/ospf_packet.c",
+     "strings": [
+      "interface %s: ospf_read invalid Area ID %pI4"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "impl.frr.ospf-log-mtu",
+   "partition": "impl",
+   "title": "FRR: log message for an OSPF MTU mismatch",
+   "layer": "L3",
+   "protocol": "ospf",
+   "signals": [
+    "log_ospf_mtu_mismatch"
+   ],
+   "causes": [
+    "mtu_mismatch"
+   ],
+   "text": [
+    {
+     "doc": "frr-ospf_packet.c",
+     "section": "ospfd/ospf_packet.c",
+     "strings": [
+      "Packet[DD]: Neighbor %pI4 MTU %u is larger than [%s]'s MTU %u"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "impl.frr.ospf-config",
+   "partition": "impl",
+   "title": "FRR: OSPF hello and dead intervals",
+   "layer": "L3",
+   "protocol": "ospf",
+   "signals": [
+    "log_ospf_hello_mismatch",
+    "log_ospf_dead_mismatch"
+   ],
+   "causes": [
+    "ospf_timer_mismatch"
+   ],
+   "text": [
+    {
+     "doc": "frr-ospfd.rst",
+     "section": "ip ospf dead-interval",
+     "from": "Set number of seconds for RouterDeadInterval timer value",
+     "to": "default value is 40 seconds."
+    },
+    {
+     "doc": "frr-ospfd.rst",
+     "section": "ip ospf hello-interval",
+     "from": "Set number of seconds for HelloInterval timer value.",
+     "to": "default value is 10 seconds."
+    }
+   ]
+  },
+  {
+   "id": "impl.frr.ospf-area",
+   "partition": "impl",
+   "title": "FRR: OSPF area of an interface",
+   "layer": "L3",
+   "protocol": "ospf",
+   "signals": [
+    "log_ospf_area_mismatch"
+   ],
+   "causes": [
+    "ospf_area_mismatch"
+   ],
+   "text": [
+    {
+     "doc": "frr-ospfd.rst",
+     "section": "ip ospf area",
+     "from": "Enable OSPF on the interface, optionally restricted",
+     "to": "putting it in the AREA area."
+    }
+   ]
+  },
+  {
+   "id": "impl.frr.static",
+   "partition": "impl",
+   "title": "FRR: blackhole and reject static routes",
+   "layer": "L3",
+   "protocol": "ip",
+   "signals": [
+    "route_static_added",
+    "route_blackhole",
+    "route_nexthop_changed",
+    "path_stops_at"
+   ],
+   "causes": [
+    "static_route_blackhole"
+   ],
+   "text": [
+    {
+     "doc": "frr-static.rst",
+     "section": "ip route",
+     "from": "Alternatively, the gateway can be specified as Null0 or blackhole",
+     "to": "\"Destination Unreachable\" messages."
+    }
+   ]
+  },
+  {
+   "id": "impl.frr.distance",
+   "partition": "impl",
+   "title": "FRR: administrative distance",
+   "layer": "L3",
+   "protocol": "ip",
+   "signals": [
+    "route_static_added",
+    "route_nexthop_changed",
+    "path_loop"
+   ],
+   "causes": [
+    "static_route_blackhole",
+    "routing_loop"
+   ],
+   "text": [
+    {
+     "doc": "frr-zebra.rst",
+     "section": "Administrative Distance",
+     "from": "Administrative distance allows FRR to make decisions about what routes",
+     "to": "The lowest Admin Distance is the route selected."
+    },
+    {
+     "doc": "frr-zebra.rst",
+     "section": "Administrative Distance",
+     "from": "| Connect | 0 |",
+     "to": "| Static | 1 |"
+    },
+    {
+     "doc": "frr-zebra.rst",
+     "section": "Administrative Distance",
+     "from": "| OSPF | 110 |",
+     "to": "| OSPF | 110 |"
+    }
+   ]
+  },
+  {
+   "id": "impl.frr.bgp",
+   "partition": "impl",
+   "title": "FRR: BGP remote AS and shutdown",
+   "layer": "L3",
+   "protocol": "bgp",
+   "states": [
+    "Idle",
+    "Connect",
+    "Active",
+    "OpenSent",
+    "Established"
+   ],
+   "signals": [
+    "bgp_peer_state",
+    "bgp_peer_config",
+    "log_bgp_bad_open",
+    "bgp_prefixes_rcvd"
+   ],
+   "causes": [
+    "bgp_session_failure"
+   ],
+   "text": [
+    {
+     "doc": "frr-bgp.rst",
+     "section": "neighbor PEER remote-as",
+     "from": "Creates a new neighbor whose remote-as is ASN.",
+     "to": "to use for the connection."
+    },
+    {
+     "doc": "frr-bgp.rst",
+     "section": "neighbor PEER shutdown",
+     "from": "Shutdown the peer. We can delete the neighbor's configuration by",
+     "to": "drop the BGP peer, use this syntax."
+    }
+   ]
+  },
+  {
+   "id": "impl.frr.bgp-log",
+   "partition": "impl",
+   "title": "FRR: BGP neighbour up and down log messages",
+   "layer": "L3",
+   "protocol": "bgp",
+   "signals": [
+    "log_bgp_adjchange",
+    "bgp_peer_state"
+   ],
+   "causes": [
+    "bgp_session_failure",
+    "acl_drop"
+   ],
+   "text": [
+    {
+     "doc": "frr-bgp_fsm.c",
+     "section": "bgpd/bgp_fsm.c",
+     "strings": [
+      "%%ADJCHANGE: neighbor %pBP in vrf %s Down %s",
+      "%%ADJCHANGE: neighbor %pBP in vrf %s Up"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "impl.linux.link",
+   "partition": "impl",
+   "title": "Linux: administrative and operational link state",
+   "layer": "L2",
+   "protocol": "eth",
+   "signals": [
+    "link_admin_down",
+    "link_carrier_down",
+    "link_flaps",
+    "of_port_event"
+   ],
+   "causes": [
+    "link_down",
+    "link_flap"
+   ],
+   "text": [
+    {
+     "doc": "kernel-operstates.rst",
+     "section": "section 1",
+     "from": "Linux distinguishes between administrative and operational state of an interface.",
+     "to": "use the device for traffic."
+    },
+    {
+     "doc": "kernel-operstates.rst",
+     "section": "section 2",
+     "from": "ifinfomsg::if_flags & IFF_UP:",
+     "to": "Interface is admin up"
+    },
+    {
+     "doc": "kernel-operstates.rst",
+     "section": "section 2",
+     "from": "ifinfomsg::if_flags & IFF_LOWER_UP:",
+     "to": "Driver has signaled netif_carrier_on()"
+    },
+    {
+     "doc": "kernel-operstates.rst",
+     "section": "section 2",
+     "from": "IF_OPER_DOWN (2):",
+     "to": "interface is ADMIN down."
+    }
+   ]
+  },
+  {
+   "id": "impl.linux.counters",
+   "partition": "impl",
+   "title": "Linux: interface error and drop counters",
+   "layer": "L2",
+   "protocol": "eth",
+   "signals": [
+    "if_errors",
+    "if_drops",
+    "sw_port_errors",
+    "sw_port_drops"
+   ],
+   "causes": [
+    "degraded_link"
+   ],
+   "text": [
+    {
+     "doc": "kernel-if_link.h",
+     "section": "field descriptions",
+     "from": "@rx_errors: Total number of bad packets received",
+     "to": "other errors not otherwise counted."
+    },
+    {
+     "doc": "kernel-if_link.h",
+     "section": "field descriptions",
+     "from": "@rx_crc_errors: Number of packets received with a CRC error.",
+     "to": "CRC error."
+    }
+   ]
+  },
+  {
+   "id": "impl.iproute2.mtu",
+   "partition": "impl",
+   "title": "iproute2: setting the MTU",
+   "layer": "L2",
+   "protocol": "eth",
+   "signals": [
+    "mtu"
+   ],
+   "causes": [
+    "mtu_mismatch"
+   ],
+   "text": [
+    {
+     "doc": "ipr-ip-link.8.in",
+     "section": "ip link set",
+     "from": "mtu NUMBER change the",
+     "to": "of the device."
+    }
+   ]
+  },
+  {
+   "id": "impl.iproute2.neigh",
+   "partition": "impl",
+   "title": "iproute2: neighbour entry states",
+   "layer": "L3",
+   "protocol": "arp",
+   "signals": [
+    "arp_static_entry",
+    "arp_mac_changed",
+    "arp_unresolved"
+   ],
+   "causes": [
+    "wrong_arp_entry"
+   ],
+   "text": [
+    {
+     "doc": "ipr-ip-neighbour.8",
+     "section": "nud STATE",
+     "from": "permanent the neighbour entry is valid forever",
+     "to": "removed administratively."
+    },
+    {
+     "doc": "ipr-ip-neighbour.8",
+     "section": "nud STATE",
+     "from": "incomplete the neighbour entry has not",
+     "to": "validated/resolved."
+    },
+    {
+     "doc": "ipr-ip-neighbour.8",
+     "section": "nud STATE",
+     "from": "failed max number of probes exceeded",
+     "to": "ultimately failed."
+    }
+   ]
+  },
+  {
+   "id": "impl.iproute2.route",
+   "partition": "impl",
+   "title": "iproute2: default and blackhole routes",
+   "layer": "L3",
+   "protocol": "ip",
+   "signals": [
+    "route_blackhole",
+    "probe_loss"
+   ],
+   "causes": [
+    "wrong_default_gateway",
+    "static_route_blackhole"
+   ],
+   "text": [
+    {
+     "doc": "ipr-ip-route.8.in",
+     "section": "route types",
+     "from": "blackhole - these destinations are unreachable.",
+     "to": "discarded silently."
+    },
+    {
+     "doc": "ipr-ip-route.8.in",
+     "section": "to TYPE PREFIX",
+     "from": "There is also a special PREFIX default",
+     "to": "0/0"
+    }
+   ]
+  },
+  {
+   "id": "impl.iptables",
+   "partition": "impl",
+   "title": "iptables: the DROP target and the filter chains",
+   "layer": "L3",
+   "protocol": "ip",
+   "signals": [
+    "probe_loss",
+    "path_stops_at",
+    "ospf_neighbor_state",
+    "bgp_peer_state"
+   ],
+   "causes": [
+    "acl_drop"
+   ],
+   "text": [
+    {
+     "doc": "iptables.8",
+     "section": "TARGETS",
+     "from": "A firewall rule specifies criteria for a packet and a target.",
+     "to": "value of the target,"
+    },
+    {
+     "doc": "iptables.8",
+     "section": "TARGETS",
+     "from": "DROP means to drop the packet on the floor.",
+     "to": "on the floor."
+    },
+    {
+     "doc": "iptables.8",
+     "section": "TABLES",
+     "from": "This is the default table (if no -t option is passed).",
+     "to": "(for locally-generated packets)."
+    }
+   ]
+  },
+  {
+   "id": "impl.tc.netem",
+   "partition": "impl",
+   "title": "tc netem: random loss and corruption",
+   "layer": "L2",
+   "protocol": "eth",
+   "signals": [
+    "if_errors",
+    "if_drops",
+    "probe_loss"
+   ],
+   "causes": [
+    "degraded_link"
+   ],
+   "text": [
+    {
+     "doc": "ipr-tc-netem.8",
+     "section": "loss random",
+     "from": "adds an independent loss probability to the packets outgoing",
+     "to": "chosen network interface."
+    },
+    {
+     "doc": "ipr-tc-netem.8",
+     "section": "corrupt",
+     "from": "allows the emulation of random noise introducing an error",
+     "to": "chosen percent of packets."
+    }
+   ]
+  },
+  {
+   "id": "impl.ovs.vlan",
+   "partition": "impl",
+   "title": "Open vSwitch: access and trunk ports",
+   "layer": "L2",
+   "protocol": "vlan",
+   "signals": [
+    "mac_vlan_changed",
+    "mac_missing",
+    "arp_unresolved",
+    "probe_loss"
+   ],
+   "causes": [
+    "vlan_mismatch"
+   ],
+   "text": [
+    {
+     "doc": "ovs-vswitch.xml",
+     "section": "Port table, VLAN configuration",
+     "from": "A trunk port carries packets on one or more specified VLANs",
+     "to": "does not trunk is dropped."
+    },
+    {
+     "doc": "ovs-vswitch.xml",
+     "section": "Port table, VLAN configuration",
+     "from": "An access port carries packets on exactly one VLAN",
+     "to": "is the access port's VLAN ID."
+    }
+   ]
+  },
+  {
+   "id": "impl.ovs.rstp",
+   "partition": "impl",
+   "title": "Open vSwitch: Rapid Spanning Tree",
+   "layer": "L2",
+   "protocol": "stp",
+   "signals": [
+    "mac_move",
+    "packet_in_spike",
+    "sw_port_rx_collapse",
+    "sw_port_rate_spike",
+    "probe_loss"
+   ],
+   "causes": [
+    "l2_loop"
+   ],
+   "text": [
+    {
+     "doc": "ovs-vswitch.xml",
+     "section": "Bridge table, Rapid Spanning Tree",
+     "from": "Rapid Spanning Tree Protocol (RSTP), like STP, is a network protocol",
+     "to": "quickly from failures."
+    },
+    {
+     "doc": "ovs-vswitch.xml",
+     "section": "Bridge table, rstp_enable",
+     "from": "Enable Rapid Spanning Tree on the bridge.",
+     "to": "RSTP is disabled on bridges."
+    }
+   ]
+  },
+  {
+   "id": "impl.ovs.loop",
+   "partition": "impl",
+   "title": "Open vSwitch: symptoms of a looped network",
+   "layer": "L2",
+   "protocol": "stp",
+   "signals": [
+    "mac_move",
+    "packet_in_spike",
+    "sw_port_rate_spike",
+    "if_rate_spike"
+   ],
+   "causes": [
+    "l2_loop"
+   ],
+   "text": [
+    {
+     "doc": "ovs-issues.rst",
+     "section": "Configuration problems",
+     "from": "and now my network seems to have melted:",
+     "to": "multiple switches, are possible too."
+    }
+   ]
+  },
+  {
+   "id": "impl.ovs.flows",
+   "partition": "impl",
+   "title": "Open vSwitch: flow priority and drop rules",
+   "layer": "L2",
+   "protocol": "openflow",
+   "signals": [
+    "flow_added",
+    "flow_removed",
+    "probe_loss",
+    "path_stops_at"
+   ],
+   "causes": [
+    "bad_flow_rule"
+   ],
+   "text": [
+    {
+     "doc": "ovs-ofctl.8.in",
+     "section": "priority=value",
+     "from": "The priority at which a wildcarded entry will match",
+     "to": "match before a lower one."
+    },
+    {
+     "doc": "ovs-ofctl.8.in",
+     "section": "actions=",
+     "from": "Specifies a comma-separated list of actions to take",
+     "to": "matching the flow are dropped."
+    }
+   ]
+  },
+  {
+   "id": "impl.controller.oskens",
+   "partition": "impl",
+   "title": "What the os-ken controller collector reports",
+   "layer": "L2",
+   "protocol": "openflow",
+   "signals": [
+    "of_port_event",
+    "lldp_link_lost",
+    "lldp_unidirectional",
+    "sw_port_drops",
+    "sw_port_errors",
+    "sw_port_rate_spike",
+    "sw_port_rx_stopped",
+    "sw_port_rx_collapse",
+    "packet_in_spike",
+    "flow_added",
+    "flow_removed"
+   ],
+   "source": "own description of this project",
+   "own_text": "The collector app on the os-ken controller records OpenFlow port-status\nevents, periodic port and flow statistics from every OVS bridge, LLDP-based\nlink discovery per direction, and packet-in counts. Port statistics give\nper-port receive and transmit rates, drops and errors. These records only\ncover switch ports: router-to-router links are invisible to the controller,\nand their state comes from the routers' own snapshots and logs."
+  },
+  {
+   "id": "impl.evidence.reading",
+   "partition": "impl",
+   "title": "How to read the compiled evidence records",
+   "layer": "L3",
+   "protocol": "meta",
+   "signals": [
+    "route_nexthop_changed",
+    "route_withdrawn",
+    "if_rate_spike",
+    "log_other"
+   ],
+   "source": "own description of this project",
+   "own_text": "Each evidence record states one change against the reference window: signal,\ndevice, interface, value and baseline, first and last time seen (since_s is\nseconds after the reference window), count and a severity between 0 and 1.\nRecords with kind config_diff, state and log are usually closest to the cause;\nroute and counter records are often consequences. Route next-hop changes and\nrate spikes appear on many devices whenever traffic reroutes and should not be\nused to locate the fault. Records with severity below 0.3 are background noise.\nThe earliest high-severity record often marks the onset, but a cause that\nonly shows in a periodic snapshot can appear a few seconds after its first\nconsequence."
+  }
+ ]
+}

@@ -1,9 +1,9 @@
 """Explain the grounding checker's verdict on one LLM result, step by step.
 
     python -m rca explain RESULT_JSON --data DATA_DIR [DATA_DIR ...] \
-        [--testbed PATH/testbed] [--ref-seconds 20] [--all-rounds]
+        [--testbed PATH/src] [--ref-seconds 20] [--all-rounds]
 
-RESULT_JSON is one cached result, <llm-cache>/<method>/<incident>.r<run>.json
+RESULT_JSON is one cached result, <llm-cache>/xlrca/<incident>.r<run>.json
 (by default under the evaluation's --out folder, in llm/). The incident is found
 by its ID under the --data folders and compiled again, so the evidence IDs are
 the same ones the model saw (same --ref-seconds as the run).
@@ -24,7 +24,7 @@ from ..incident import Incident, find_incidents
 from ..paths import default_testbed
 from .grounding import check
 from .llm import parse_json
-from .reasoner import _normalise
+from .reasoner import normalise
 
 
 def find_incident(iid, roots):
@@ -50,8 +50,8 @@ def answers(rec, all_rounds):
     return outs if all_rounds else outs[-1:]
 
 
-def show(diag, compiled, inv, use_graph):
-    res = check(diag, compiled, inv, use_graph=use_graph)
+def show(diag, compiled, inv):
+    res = check(diag, compiled, inv)
     print(f"  fault {diag.get('fault_raw') or diag.get('fault')!r}, layer {diag.get('layer')!r}, "
           f"locations {[(l['device'], l['iface']) for l in diag.get('locations', [])]}")
     for st in res["steps"]:
@@ -75,7 +75,6 @@ def show(diag, compiled, inv, use_graph):
         print(f"    error: {e}")
     for w in res["warnings"]:
         print(f"    warning: {w}")
-    return res
 
 
 def main(argv=None):
@@ -86,7 +85,6 @@ def main(argv=None):
     ap.add_argument("--ref-seconds", type=float, default=20.0)
     ap.add_argument("--all-rounds", action="store_true",
                     help="also explain the answers the checker sent back for correction")
-    ap.add_argument("--no-graph", action="store_true", help="as for ablations run without the graph")
     a = ap.parse_args(argv)
 
     with open(a.result) as f:
@@ -99,7 +97,7 @@ def main(argv=None):
     inc = Incident(d, a.testbed or default_testbed(), ref_seconds=a.ref_seconds)
     compiled = compile_incident(inc)
     ids = [e["id"] for e in compiled["evidence"]]
-    print(f"{iid}  method {rec.get('method')}  true type {inc.truth['type']} at "
+    print(f"{iid}  true type {inc.truth['type']} at "
           f"{inc.truth['device']}:{inc.truth['interface'] or '-'}")
     print(f"evidence: {len(ids)} records, {ids[0] if ids else '-'} to {ids[-1] if ids else '-'}")
     stored = rec.get("grounding")
@@ -115,7 +113,7 @@ def main(argv=None):
         if diag_raw is None:
             print(f"  not valid JSON: {err}")
             continue
-        show(_normalise(diag_raw), compiled, inc.inv, use_graph=not a.no_graph)
+        show(normalise(diag_raw), compiled, inc.inv)
     return 0
 
 

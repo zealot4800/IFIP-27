@@ -1,1 +1,1 @@
-"""Methods and ablations, metrics, and the script that scores them all."""
+"""Run XLRCA on labelled incidents, score it and report."""

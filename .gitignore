@@ -8,6 +8,6 @@ __pycache__/
 /kb/index*/
 /evidence/
 /results/
-/testbed/topologies/build/*/clab-*/
-/testbed/topologies/build/*/.*.bak
-/testbed/data/
+/src/topologies/build/*/clab-*/
+/src/topologies/build/*/.*.bak
+/src/data/

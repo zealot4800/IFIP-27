@@ -1,100 +1,82 @@
-"""Graph heuristic for fault location (used by the baselines and to fill the
-reasoner's top-3).
+"""Where is the fault? A heuristic over the dependency graph that fills the reasoner's top 3.
 
-Two signals, combined per interface and per device:
-  1. Probe tomography over the dependency graph: a component on many failing
-     probe paths and few working ones is a likely culprit.
-  2. Direct anomalies: counter, state and config evidence attached to an
-     interface or device (no log text, no fault-specific rules).
+Two signals, added up per interface and per device:
+  1. Probe tomography: a component on many failing probe paths and few working ones is a
+     likely culprit.
+  2. Direct anomalies: state, counter and config evidence attached to an interface or a
+     device (no log text, no fault-specific rules).
 """
 from collections import defaultdict
 
 DIRECT_KINDS = {"state", "config_diff", "counter", "event", "topology", "route"}
+# these show up everywhere a fault reroutes traffic, so they say little about where it is
+SIDE_EFFECTS = {"route_nexthop_changed", "route_withdrawn", "if_rate_spike", "sw_port_rate_spike"}
 
 
-def _comp_targets(c):
-    """Map a graph component to (device, iface) candidates."""
-    if c.startswith("if:"):
-        _, dev, ifn = c.split(":", 2)
-        return [(dev, ifn)]
-    if c.startswith("dev:"):
-        return [(c[4:], None)]
-    if c.startswith("route:"):
-        return [(c.split(":")[1], None)]
-    if c.startswith(("ospf:", "bgp:")):
-        a, b = c.split(":", 1)[1].split("-", 1)
-        return [(a, None), (b, None)]
+def _places(component):
+    """The (device, interface or None) candidates behind a graph component."""
+    kind, _, name = component.partition(":")
+    if kind == "if":
+        return [tuple(name.split(":", 1))]
+    if kind == "dev":
+        return [(name, None)]
+    if kind == "route":
+        return [(name.split(":")[0], None)]
+    if kind in ("ospf", "bgp"):
+        return [(device, None) for device in name.split("-", 1)]
     return []
 
 
-def probe_outcomes(inc):
-    """{(host, target): (fails_in_window, snapshots_in_window, ref_fail_rate)}."""
-    out = {}
+def _probe_paths(inc, graph):
+    """(paths of the probes that fail, paths of those that never do), as sets of components.
+    A probe fails when it is lost at least twice and more often than in the reference window."""
+    failing, working = [], []
     for h, series in inc.snapshots("probe").items():
-        ref = [d for t, d in series if inc.is_ref(t) and d]
-        win = [d for t, d in series if not inc.is_ref(t) and d]
-        tg = set()
-        for d in ref + win:
-            tg |= set((d.get("ok") or {}).keys())
-        for t in tg:
-            rf = sum(1 for d in ref if (d.get("ok") or {}).get(t) is False) / max(1, len(ref))
-            wf = sum(1 for d in win if (d.get("ok") or {}).get(t) is False)
-            out[(h, t)] = (wf, len(win), rf)
-    return out
+        ref = [d.get("ok") or {} for t, d in series if inc.is_ref(t) and d]
+        win = [d.get("ok") or {} for t, d in series if not inc.is_ref(t) and d]
+        for target in {target for ok in ref + win for target in ok}:
+            path = graph["paths"].get(f"{h}>{target}")
+            if path is None or not win:
+                continue
+            lost_before = sum(ok.get(target) is False for ok in ref) / max(1, len(ref))
+            lost = sum(ok.get(target) is False for ok in win)
+            if lost >= 2 and lost / len(win) > lost_before + 0.05:
+                failing.append(set(path))
+            elif lost == 0:
+                working.append(set(path))
+    return failing, working
 
 
 def tomography(inc, graph):
-    paths = graph.get("paths") or {}
-    outcomes = probe_outcomes(inc)
-    failing, ok = [], []
-    for (h, t), (wf, n, rf) in outcomes.items():
-        p = paths.get(f"{h}>{t}")
-        if p is None or n == 0:
-            continue
-        if wf >= 2 and wf / n > rf + 0.05:
-            failing.append(set(p))
-        elif wf == 0:
-            ok.append(set(p))
+    """({(device, interface or None): score from 0 to 1}, number of failing probes)."""
+    failing, working = _probe_paths(inc, graph)
     scores = defaultdict(float)
-    if not failing:
-        return scores, 0
-    comps = set().union(*failing)
-    for c in comps:
-        f = sum(1 for p in failing if c in p) / len(failing)
-        g = sum(1 for p in ok if c in p) / max(1, len(ok))
-        s = f - 0.7 * g
-        if s > 0:
-            for tgt in _comp_targets(c):
-                scores[tgt] = max(scores[tgt], s)
+    for c in set().union(*failing):
+        on_failing = sum(c in p for p in failing) / len(failing)
+        on_working = sum(c in p for p in working) / max(1, len(working))
+        score = on_failing - 0.7 * on_working
+        if score > 0:
+            for place in _places(c):
+                scores[place] = max(scores[place], score)
     return scores, len(failing)
 
 
-def rank_locations(inc, graph, evidence, extra=None, w_tomo=1.0, w_direct=1.0):
-    """Return (devices, ifaces) ranked best first; ifaces as 'device:iface'."""
-    tomo, n_fail = tomography(inc, graph)
+def rank_locations(inc, graph, evidence):
+    """(devices, interfaces as "device:iface"), most suspicious first."""
     direct = defaultdict(float)
     for e in evidence:
-        if e["kind"] not in DIRECT_KINDS or not e.get("device"):
-            continue
-        if e["signal"] in ("route_nexthop_changed", "route_withdrawn", "if_rate_spike",
-                           "sw_port_rate_spike"):
-            continue  # these show up everywhere a fault reroutes traffic
-        direct[(e["device"], e.get("iface"))] += e["severity"]
-    for k, v in (extra or {}).items():
-        direct[k] += v
-    iface_s, dev_s = defaultdict(float), defaultdict(float)
-    for (d, i), s in list(tomo.items()):
-        if i:
-            iface_s[(d, i)] += w_tomo * s
-        dev_s[d] = max(dev_s[d], w_tomo * s)
-    for (d, i), s in direct.items():
-        if i:
-            iface_s[(d, i)] += w_direct * s
-        dev_s[d] += w_direct * s * (0.5 if i else 1.0)
-    for (d, i), s in iface_s.items():
-        dev_s[d] = max(dev_s[d], s)
-    # Hosts only get credit when evidence points at them; otherwise every
-    # failing path's endpoints would dominate.
-    devices = sorted(dev_s, key=lambda d: (-dev_s[d], d))
-    ifaces = sorted(iface_s, key=lambda k: (-iface_s[k], k))
-    return devices, [f"{d}:{i}" for d, i in ifaces]
+        if e["kind"] in DIRECT_KINDS and e.get("device") and e["signal"] not in SIDE_EFFECTS:
+            direct[(e["device"], e.get("iface"))] += e["severity"]
+    ifaces, devices = defaultdict(float), defaultdict(float)
+    for (device, iface), score in tomography(inc, graph)[0].items():
+        if iface:
+            ifaces[(device, iface)] += score
+        devices[device] = max(devices[device], score)
+    for (device, iface), score in direct.items():
+        if iface:
+            ifaces[(device, iface)] += score
+        devices[device] += score * (0.5 if iface else 1.0)
+    for (device, _), score in ifaces.items():
+        devices[device] = max(devices[device], score)
+    return (sorted(devices, key=lambda d: (-devices[d], d)),
+            [f"{d}:{i}" for d, i in sorted(ifaces, key=lambda k: (-ifaces[k], k))])
